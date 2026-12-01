@@ -90,7 +90,7 @@ jobs:
 
   benchmarks_typescript:
     name: TypeScript Benchmarks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # CodSpeed does not support ubuntu-latest (Ubuntu 26.04) yet
     permissions:
       contents: read
     steps:
@@ -116,7 +116,7 @@ jobs:
 
   benchmarks_rust:
     name: Rust Benchmarks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # CodSpeed does not support ubuntu-latest (Ubuntu 26.04) yet
     permissions:
       contents: read
     steps:
