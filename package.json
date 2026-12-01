@@ -161,6 +161,7 @@
     "check:type:src": "tsc --noEmit --project tsconfig.src.json",
     "check:type:test": "tsc --noEmit --project tsconfig.test.json",
     "check:circular": "madge --circular --extensions ts src/",
+    "check:exports": "node scripts/check-package-exports.mjs",
     "check:format": "pnpm check:format:js",
     "check:format:js": "biome ci .",
     "graph": "madge --extensions ts --image graph.svg src/",
