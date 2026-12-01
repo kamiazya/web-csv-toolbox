@@ -273,4 +273,14 @@ jobs:
           name: dist
           path: dist
       - name: Run browser tests (Chrome, Firefox, Edge)
-        run: pnpm test:browser
+        # Use the geckodriver the runner image ships (GECKOWEBDRIVER) instead of
+        # downloading one during the test run, which intermittently failed with
+        # "Failed to download binary (statusCode 618): jwt:expired".
+        shell: pwsh
+        run: |
+          if ($env:GECKOWEBDRIVER) {
+            $gecko = Join-Path $env:GECKOWEBDRIVER "geckodriver.exe"
+            if (Test-Path $gecko) { $env:GECKODRIVER_PATH = $gecko }
+          }
+          Write-Host "GECKODRIVER_PATH=$env:GECKODRIVER_PATH"
+          pnpm test:browser
