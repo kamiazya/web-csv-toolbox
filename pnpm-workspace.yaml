@@ -36,12 +36,12 @@ catalogs:
 
     # Testing
     '@playwright/test': ^1.49.1
-    vitest: 4.0.3
+    vitest: 4.1.11
     '@vitest/coverage-v8': 4.0.3
 
     # Web Frameworks
     hono: ^4.10.0
-    '@hono/node-server': ^1.19.6
+    '@hono/node-server': ^2.1.6
 
     # Validation
     zod: ^4.1.12
