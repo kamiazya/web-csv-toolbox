@@ -217,10 +217,10 @@
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/pluginutils": "^5.1.4",
     "@types/node": "^24.10.1",
-    "@vitest/browser-webdriverio": "^4.0.3",
-    "@vitest/coverage-istanbul": "4.0.3",
-    "@vitest/coverage-v8": "4.0.3",
-    "@wasm-tool/rollup-plugin-rust": "^3.0.5",
+    "@vitest/browser-webdriverio": "^4.1.12",
+    "@vitest/coverage-istanbul": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
+    "@wasm-tool/rollup-plugin-rust": "^3.1.6",
     "changesets-github-release": "^0.1.0",
     "fast-check": "^4.1.1",
     "madge": "^8.0.0",
@@ -230,14 +230,16 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "^4.5.4",
-    "vitest": "4.0.3",
+    "vitest": "4.1.12",
     "wasm-pack": "^0.13.1",
-    "webdriverio": "^9.20.0"
+    "webdriverio": "^9.33.1"
   },
   "pnpm": {
     "overrides": {
-      "axios@<0.30.2": "0.30.2",
-      "tar@7.5.1": "7.5.2"
+      "axios@<0.34.0": "0.34.0",
+      "tar@7.5.1": "7.5.2",
+      "serialize-javascript@<7.0.3": "7.0.3",
+      "websocket-driver@<0.8.1": "0.8.1"
     }
   }
 }
