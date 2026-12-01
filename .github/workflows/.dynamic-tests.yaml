@@ -227,7 +227,14 @@ jobs:
           name: dist
           path: dist
       - name: Run browser tests (Chrome, Firefox)
-        run: pnpm test:browser
+        # Use the runner image's geckodriver (GECKOWEBDRIVER) instead of
+        # downloading one during the run; see the Windows job.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ] && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            export GECKODRIVER_PATH="$GECKOWEBDRIVER/geckodriver"
+          fi
+          echo "GECKODRIVER_PATH=${GECKODRIVER_PATH:-}"
+          pnpm test:browser
 
   test_browser_macos:
     name: Browser Tests (macOS)
@@ -250,7 +257,14 @@ jobs:
           name: dist
           path: dist
       - name: Run browser tests (Chrome, Firefox, Safari)
-        run: pnpm test:browser
+        # Use the runner image's geckodriver (GECKOWEBDRIVER) instead of
+        # downloading one during the run; see the Windows job.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ] && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            export GECKODRIVER_PATH="$GECKOWEBDRIVER/geckodriver"
+          fi
+          echo "GECKODRIVER_PATH=${GECKODRIVER_PATH:-}"
+          pnpm test:browser
 
   test_browser_windows:
     name: Browser Tests (Windows)
