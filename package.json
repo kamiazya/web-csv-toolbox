@@ -29,7 +29,7 @@
     },
     "./worker": {
       "import": {
-        "types": "./dist/worker.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.web.bundle.js",
         "deno": "./dist/node/worker.node.bundle.js",
         "node": "./dist/node/worker.node.bundle.js",
@@ -59,7 +59,7 @@
     },
     "./worker/slim": {
       "import": {
-        "types": "./dist/worker.slim.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.slim.web.bundle.js",
         "deno": "./dist/node/worker.slim.node.bundle.js",
         "node": "./dist/node/worker.slim.node.bundle.js",
@@ -67,24 +67,24 @@
         "default": "./dist/worker.slim.web.bundle.js"
       },
       "bundler": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "deno": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "node": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "browser": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "default": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       }
     },
     "./csv.wasm": "./dist/csv.wasm",
