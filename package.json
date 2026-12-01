@@ -1,6 +1,6 @@
 {
   "name": "web-csv-toolbox",
-  "version": "0.14.0",
+  "version": "0.15.1",
   "description": "A CSV Toolbox utilizing Web Standard APIs.",
   "type": "module",
   "module": "dist/main.web.js",
@@ -29,7 +29,7 @@
     },
     "./worker": {
       "import": {
-        "types": "./dist/worker.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.web.bundle.js",
         "deno": "./dist/node/worker.node.bundle.js",
         "node": "./dist/node/worker.node.bundle.js",
@@ -59,7 +59,7 @@
     },
     "./worker/slim": {
       "import": {
-        "types": "./dist/worker.slim.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.slim.web.bundle.js",
         "deno": "./dist/node/worker.slim.node.bundle.js",
         "node": "./dist/node/worker.slim.node.bundle.js",
@@ -67,24 +67,24 @@
         "default": "./dist/worker.slim.web.bundle.js"
       },
       "bundler": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "deno": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "node": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "browser": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "default": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       }
     },
     "./csv.wasm": "./dist/csv.wasm",
@@ -161,6 +161,7 @@
     "check:type:src": "tsc --noEmit --project tsconfig.src.json",
     "check:type:test": "tsc --noEmit --project tsconfig.test.json",
     "check:circular": "madge --circular --extensions ts src/",
+    "check:exports": "node scripts/check-package-exports.mjs",
     "check:format": "pnpm check:format:js",
     "check:format:js": "biome ci .",
     "graph": "madge --extensions ts --image graph.svg src/",

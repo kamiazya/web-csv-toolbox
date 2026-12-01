@@ -116,7 +116,7 @@ jobs:
 
   test_browser_examples:
     name: Test Browser Examples
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright does not support ubuntu-latest (Ubuntu 26.04) yet
     needs: build_examples
     permissions:
       contents: read
