@@ -1,9 +1,9 @@
 import fc from "fast-check";
 import { describe as describe_, expect, it as it_, vi } from "vitest";
 import { FC, transform } from "@/__tests__/helper.ts";
-import { Field, FieldDelimiter, RecordDelimiter } from "@/core/constants.ts";
-import type { Token } from "@/core/types.ts";
-import { DefaultCSVRecordAssembler } from "@/parser/models/DefaultCSVRecordAssembler.ts";
+import { Delimiter } from "@/core/constants.ts";
+import type { AnyToken } from "@/core/types.ts";
+import { createCSVRecordAssembler } from "@/parser/api/model/createCSVRecordAssembler.ts";
 import { CSVRecordAssemblerTransformer } from "@/parser/stream/CSVRecordAssemblerTransformer.ts";
 
 const describe = describe_.concurrent;
@@ -25,16 +25,16 @@ const LOCATION_SHAPE = {
 
 describe("CSVRecordAssemblerTransformer", () => {
   it("should throw error if header is empty", () => {
-    expect(
-      () => new DefaultCSVRecordAssembler({ header: [] }),
+    expect(() =>
+      createCSVRecordAssembler({ header: [] }),
     ).toThrowErrorMatchingInlineSnapshot(
-      `[ParseError: The header must not be empty.]`,
+      `[Error: Headerless mode (header: []) is not supported for outputFormat: 'object'. Use outputFormat: 'array' for headerless CSV, or provide a non-empty header for object format.]`,
     );
   });
 
   it("should throw error if header has duplicated fields", () => {
-    expect(
-      () => new DefaultCSVRecordAssembler({ header: ["a", "a"] }),
+    expect(() =>
+      createCSVRecordAssembler({ header: ["a", "a"] }),
     ).toThrowErrorMatchingInlineSnapshot(
       `[ParseError: The header must not contain duplicate fields.]`,
     );
@@ -51,42 +51,25 @@ describe("CSVRecordAssemblerTransformer", () => {
               maxLength: header.length,
             },
           });
-          const tokens: Token[] = [
+          // In unified token format, each token represents a field with its following delimiter
+          const tokens: AnyToken[] = [
             // generate header tokens
-            ...header.flatMap<Token>((field, i) => [
-              { type: Field, value: field, location: LOCATION_SHAPE },
-              i === header.length - 1
-                ? {
-                    type: RecordDelimiter,
-                    value: "\n",
-                    location: LOCATION_SHAPE,
-                  }
-                : {
-                    type: FieldDelimiter,
-                    value: ",",
-                    location: LOCATION_SHAPE,
-                  },
-            ]),
+            ...header.map<AnyToken>((field, i) => ({
+              value: field,
+              delimiter:
+                i === header.length - 1 ? Delimiter.Record : Delimiter.Field,
+              delimiterLength: 1,
+              location: LOCATION_SHAPE,
+            })),
             // generate rows tokens
             ...rows.flatMap((row) =>
-              // generate row tokens
-              row.flatMap<Token>((field, j) => [
-                { type: Field, value: field, location: LOCATION_SHAPE },
-                {
-                  type: FieldDelimiter,
-                  value: ",",
-                  location: LOCATION_SHAPE,
-                },
-                // generate record delimiter token
-                ...((j === row.length - 1
-                  ? [
-                      {
-                        type: RecordDelimiter,
-                        value: "\n",
-                      },
-                    ]
-                  : []) as Token[]),
-              ]),
+              row.map<AnyToken>((field, j) => ({
+                value: field,
+                delimiter:
+                  j === row.length - 1 ? Delimiter.Record : Delimiter.Field,
+                delimiterLength: 1,
+                location: LOCATION_SHAPE,
+              })),
             ),
           ];
           const expected = rows.map((row) =>
@@ -95,7 +78,7 @@ describe("CSVRecordAssemblerTransformer", () => {
           return { tokens, expected };
         }),
         async ({ tokens, expected }) => {
-          const assembler = new DefaultCSVRecordAssembler({});
+          const assembler = createCSVRecordAssembler({});
           const actual = await transform(
             new CSVRecordAssemblerTransformer(assembler),
             tokens,
@@ -116,33 +99,23 @@ describe("CSVRecordAssemblerTransformer", () => {
               maxLength: header.length,
             },
           });
-          const tokens = [
-            ...rows.flatMap<Token>((row) =>
-              row.flatMap<Token>((field, j) => [
-                { type: Field, value: field, location: LOCATION_SHAPE },
-                {
-                  type: FieldDelimiter,
-                  value: ",",
-                  location: LOCATION_SHAPE,
-                },
-                ...((j === row.length - 1
-                  ? [
-                      {
-                        type: RecordDelimiter,
-                        value: "\n",
-                      },
-                    ]
-                  : []) as Token[]),
-              ]),
-            ),
-          ];
+          // In unified token format, each token represents a field with its following delimiter
+          const tokens: AnyToken[] = rows.flatMap((row) =>
+            row.map<AnyToken>((field, j) => ({
+              value: field,
+              delimiter:
+                j === row.length - 1 ? Delimiter.Record : Delimiter.Field,
+              delimiterLength: 1,
+              location: LOCATION_SHAPE,
+            })),
+          );
           const expected = rows.map((row) =>
             Object.fromEntries(row.map((field, i) => [header[i], field])),
           );
           return { header, tokens, expected };
         }),
         async ({ header, tokens, expected }) => {
-          const assembler = new DefaultCSVRecordAssembler({ header });
+          const assembler = createCSVRecordAssembler({ header });
           const parser = new CSVRecordAssemblerTransformer(assembler);
           const actual = await transform(parser, tokens);
           expect(actual).toEqual(expected);
@@ -151,7 +124,7 @@ describe("CSVRecordAssemblerTransformer", () => {
     ));
 
   it("should throw an error if throws error during transform", async () => {
-    const assembler = new DefaultCSVRecordAssembler({});
+    const assembler = createCSVRecordAssembler({});
     const transformer = new CSVRecordAssemblerTransformer(assembler);
     vi.spyOn(transformer.assembler, "assemble").mockImplementationOnce(
       // biome-ignore lint/correctness/useYield: Test mock that throws error before yielding
@@ -159,15 +132,21 @@ describe("CSVRecordAssemblerTransformer", () => {
         throw new Error("test");
       },
     );
+    const tokens: AnyToken[] = [
+      {
+        value: "test",
+        delimiter: Delimiter.Record,
+        delimiterLength: 0,
+        location: LOCATION_SHAPE,
+      },
+    ];
     await expect(async () => {
-      await transform(transformer, [
-        { type: Field, value: "test", location: LOCATION_SHAPE },
-      ]);
+      await transform(transformer, tokens);
     }).rejects.toThrowErrorMatchingInlineSnapshot(`[Error: test]`);
   });
 
   it("should throw an error if throws error during flush", async () => {
-    const assembler = new DefaultCSVRecordAssembler({});
+    const assembler = createCSVRecordAssembler({});
     const transformer = new CSVRecordAssemblerTransformer(assembler);
     // Mock the assemble method to throw error during flush
     vi.spyOn(transformer.assembler, "assemble").mockImplementationOnce(

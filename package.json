@@ -1,6 +1,6 @@
 {
   "name": "web-csv-toolbox",
-  "version": "0.13.0",
+  "version": "0.15.1",
   "description": "A CSV Toolbox utilizing Web Standard APIs.",
   "type": "module",
   "module": "dist/main.web.js",
@@ -29,7 +29,7 @@
     },
     "./worker": {
       "import": {
-        "types": "./dist/worker.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.web.bundle.js",
         "deno": "./dist/node/worker.node.bundle.js",
         "node": "./dist/node/worker.node.bundle.js",
@@ -59,7 +59,7 @@
     },
     "./worker/slim": {
       "import": {
-        "types": "./dist/worker.slim.d.ts",
+        "types": "./dist/worker.web.d.ts",
         "bundler": "./dist/worker.slim.web.bundle.js",
         "deno": "./dist/node/worker.slim.node.bundle.js",
         "node": "./dist/node/worker.slim.node.bundle.js",
@@ -67,24 +67,24 @@
         "default": "./dist/worker.slim.web.bundle.js"
       },
       "bundler": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "deno": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "node": {
-        "types": "./dist/worker.slim.node.d.ts",
-        "default": "./dist/node/worker.slim.node.js"
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
       },
       "browser": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       },
       "default": {
-        "types": "./dist/worker.slim.web.d.ts",
-        "default": "./dist/worker.slim.web.js"
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
       }
     },
     "./csv.wasm": "./dist/csv.wasm",
@@ -161,6 +161,7 @@
     "check:type:src": "tsc --noEmit --project tsconfig.src.json",
     "check:type:test": "tsc --noEmit --project tsconfig.test.json",
     "check:circular": "madge --circular --extensions ts src/",
+    "check:exports": "node scripts/check-package-exports.mjs",
     "check:format": "pnpm check:format:js",
     "check:format:js": "biome ci .",
     "graph": "madge --extensions ts --image graph.svg src/",
@@ -212,13 +213,14 @@
     "@biomejs/biome": "2.3.4",
     "@changesets/changelog-github": "^0.5.1",
     "@changesets/cli": "^2.29.4",
-    "@codecov/vite-plugin": "^1.9.1",
+    "@codecov/vite-plugin": "^2.0.1",
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/pluginutils": "^5.1.4",
     "@types/node": "^24.10.1",
-    "@vitest/browser-webdriverio": "^4.0.3",
-    "@vitest/coverage-istanbul": "4.0.3",
-    "@wasm-tool/rollup-plugin-rust": "^3.0.5",
+    "@vitest/browser-webdriverio": "^4.1.12",
+    "@vitest/coverage-istanbul": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
+    "@wasm-tool/rollup-plugin-rust": "^3.1.6",
     "changesets-github-release": "^0.1.0",
     "fast-check": "^4.1.1",
     "madge": "^8.0.0",
@@ -228,14 +230,16 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "^4.5.4",
-    "vitest": "4.0.3",
+    "vitest": "4.1.12",
     "wasm-pack": "^0.13.1",
-    "webdriverio": "^9.20.0"
+    "webdriverio": "^9.33.1"
   },
   "pnpm": {
     "overrides": {
-      "axios@<0.30.2": "0.30.2",
-      "tar@7.5.1": "7.5.2"
+      "axios@<0.34.0": "0.34.0",
+      "tar@7.5.1": "7.5.2",
+      "serialize-javascript@<7.0.3": "7.0.3",
+      "websocket-driver@<0.8.1": "0.8.1"
     }
   }
 }

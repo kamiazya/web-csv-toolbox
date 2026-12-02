@@ -4,7 +4,7 @@ on:
     secrets:
       CODECOV_TOKEN:
         required: false
-        description: The token to upload coverage reports to Codecov
+        description: The token to upload coverage reports to Codecov (fallback if OIDC is not configured)
 
 jobs:
   build_examples:
@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -115,7 +116,7 @@ jobs:
 
   test_browser_examples:
     name: Test Browser Examples
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright does not support ubuntu-latest (Ubuntu 26.04) yet
     needs: build_examples
     permissions:
       contents: read
@@ -194,11 +195,6 @@ jobs:
         uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
         with:
           deno-version: lts
-
-      - name: Setup Deno workspace structure
-        run: |
-          cd examples/deno/${{ matrix.example }}
-          deno task setup
 
       - name: Run example - ${{ matrix.example }}
         run: |

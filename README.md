@@ -58,7 +58,7 @@ A CSV Toolbox utilizing Web Standard APIs.
     - 🚨 Throws `RangeError` when buffer exceeds the limit.
   - 📊 Configurable maximum field count (default: 100,000 fields/record) to prevent excessive column attacks.
     - ⚠️ Throws `RangeError` when field count exceeds the limit.
-  - 💾 Configurable maximum binary size (default: 100MB bytes) for ArrayBuffer/Uint8Array inputs.
+  - 💾 Configurable maximum binary size (default: 100MB bytes) for BufferSource inputs.
     - 🛑 Throws `RangeError` when binary size exceeds the limit.
 - 🎨 **Flexible Source Support**
   - 🧩 Parse CSVs directly from `string`s, `ReadableStream`s, `Response` objects, `Blob`/`File` objects, or `Request` objects.
@@ -443,8 +443,7 @@ providing an intuitive and straightforward experience for users.
 The `input` paramater can be:
 - a `string`
 - a [ReadableStream](https://developer.mozilla.org/docs/Web/API/ReadableStream) of `string`s or [Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array)s
-- a [Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) object
-- an [ArrayBuffer](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer) object
+- a [BufferSource](https://webidl.spec.whatwg.org/#BufferSource) ([Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array), [ArrayBuffer](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer), or other [TypedArray](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/TypedArray))
 - a [Response](https://developer.mozilla.org/docs/Web/API/Response) object
 - a [Blob](https://developer.mozilla.org/docs/Web/API/Blob) or [File](https://developer.mozilla.org/docs/Web/API/File) object
 - a [Request](https://developer.mozilla.org/docs/Web/API/Request) object (server-side)
@@ -457,7 +456,7 @@ catering to users who need more detailed and fine-tuned functionality.
 - **`function parseString(string[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseString-1.html)
   - Efficient parsing of CSV strings.
 - **`function parseBinary(buffer[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseBinary-1.html)
-  - Parse CSV Binary of ArrayBuffer or Uint8Array.
+  - Parse CSV binary data from BufferSource (Uint8Array, ArrayBuffer, or other TypedArray).
 - **`function parseResponse(response[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseResponse-1.html)
   - Customized parsing directly from `Response` objects.
 - **`function parseRequest(request[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseRequest-1.html)
@@ -470,7 +469,7 @@ catering to users who need more detailed and fine-tuned functionality.
   - Stream-based parsing for larger or continuous data.
 - **`function parseStringStream(stream[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseStringStream-1.html)
   - Combines string-based parsing with stream processing.
-- **`function parseUint8ArrayStream(stream[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseUint8ArrayStream-1.html)
+- **`function parseBinaryStream(stream[, options])`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/parseBinaryStream-1.html)
   - Parses binary streams with precise control over data types.
 
 ### Low-level APIs ⚙️
@@ -478,27 +477,140 @@ catering to users who need more detailed and fine-tuned functionality.
 These APIs are built for **Advanced Customization and Pipeline Design**,
 ideal for developers looking for in-depth control and flexibility.
 
-- **`class CSVLexerTransformer`**: [📑](https://kamiazya.github.io/web-csv-toolbox/classes/CSVLexerTransformer.html)
-  - A TransformStream class for lexical analysis of CSV data.
-  - Supports custom queuing strategies for controlling backpressure and memory usage.
-- **`class CSVRecordAssemblerTransformer`**: [📑](https://kamiazya.github.io/web-csv-toolbox/classes/CSVRecordAssemblerTransformer.html)
-  - Handles the assembly of parsed data into records.
-  - Supports custom queuing strategies for controlling backpressure and memory usage.
+The low-level APIs follow a 3-tier architecture:
+
+#### Parser Models (Tier 1: Simplified Composition)
+
+Combines Lexer and Assembler for streamlined usage without sacrificing flexibility.
+
+- **`function createStringCSVParser(options?)`**
+  - Factory function for creating format-specific CSV parsers.
+  - Returns `FlexibleStringObjectCSVParser` (default) or `FlexibleStringArrayCSVParser` based on `outputFormat` option.
+  - Parses CSV strings by composing `FlexibleStringCSVLexer` and CSV Record Assembler.
+  - Stateful parser maintains internal lexer and assembler instances for streaming.
+  - Use with `StringCSVParserStream` for streaming workflows.
+  - **Low-level API**: Accepts `CSVProcessingOptions` only (no `engine` option).
+  - **Streaming mode**: When using `parse(chunk, { stream: true })`, you must call `parse()` without arguments at the end to flush any remaining data.
+
+  ```typescript
+  // Object format (default)
+  const objectParser = createStringCSVParser({
+    header: ['name', 'age']
+  });
+
+  // Array format
+  const arrayParser = createStringCSVParser({
+    header: ['name', 'age'],
+    outputFormat: 'array'
+  });
+
+  // Process chunks
+  const records1 = objectParser.parse('Alice,30\nBob,', { stream: true });
+  const records2 = objectParser.parse('25\nCharlie,', { stream: true });
+
+  // Flush remaining data (required!)
+  const records3 = objectParser.parse();
+  ```
+
+  - **Direct class usage**:
+    - `FlexibleStringObjectCSVParser` - Always outputs object records
+    - `FlexibleStringArrayCSVParser` - Always outputs array records
+
+- **`function createBinaryCSVParser(options?)`**
+  - Factory function for creating format-specific binary CSV parsers.
+  - Returns `FlexibleBinaryObjectCSVParser` (default) or `FlexibleBinaryArrayCSVParser` based on `outputFormat` option.
+  - Parses binary CSV data (BufferSource: Uint8Array, ArrayBuffer, or other TypedArray) by composing `TextDecoder` with string CSV parser.
+  - Uses `TextDecoder` with `stream: true` option for proper multi-byte character handling across chunk boundaries.
+  - Supports various character encodings (utf-8, shift_jis, etc.) via `charset` option.
+  - BOM handling via `ignoreBOM` option, fatal error mode via `fatal` option.
+  - Use with `BinaryCSVParserStream` for streaming workflows.
+  - **Low-level API**: Accepts `BinaryCSVProcessingOptions` only (no `engine` option).
+  - **Streaming mode**: When using `parse(chunk, { stream: true })`, you must call `parse()` without arguments at the end to flush TextDecoder and parser buffers.
+
+  ```typescript
+  // Object format (default)
+  const objectParser = createBinaryCSVParser({
+    header: ['name', 'age'],
+    charset: 'utf-8'
+  });
+
+  // Array format
+  const arrayParser = createBinaryCSVParser({
+    header: ['name', 'age'],
+    outputFormat: 'array',
+    charset: 'utf-8'
+  });
+
+  const encoder = new TextEncoder();
+
+  // Process chunks
+  const records1 = objectParser.parse(encoder.encode('Alice,30\nBob,'), { stream: true });
+  const records2 = objectParser.parse(encoder.encode('25\n'), { stream: true });
+
+  // Flush remaining data (required!)
+  const records3 = objectParser.parse();
+  ```
+
+  - **Direct class usage**:
+    - `FlexibleBinaryObjectCSVParser` - Always outputs object records
+    - `FlexibleBinaryArrayCSVParser` - Always outputs array records
+
+#### Lexer (Tier 2: Stage 1 - Tokenization)
+
+Low-level tokenization with full control over CSV syntax.
+
+- **`function createStringCSVLexer(options?)` / `class FlexibleStringCSVLexer`**
+  - Factory helper plus underlying class for the standalone lexer used across the toolkit.
+  - Configure delimiters, quotation, buffer limits, and cancellation per stream.
+  - Returns tokens (field values, row delimiters, etc.) for manual processing.
+
+#### Assembler (Tier 2: Stage 2 - Record Assembly)
+
+Converts tokens into structured records with flexible formatting.
+
+- **`function createCSVRecordAssembler(options)`**
+  - Factory that returns either an object- or array-format assembler based on `outputFormat`.
+  - Applies new options like `includeHeader` and `columnCountStrategy` consistently across environments.
+- **`class FlexibleCSVObjectRecordAssembler` / `class FlexibleCSVArrayRecordAssembler`**
+  - Specialized assemblers when you need full control over object vs tuple output or want to extend behavior.
+  - `FlexibleCSVRecordAssembler` remains for backward compatibility but now delegates to these focused implementations.
+
+#### Streaming Transformers (Tier 3: TransformStream Integration)
+
+Web Streams API integration for all processing tiers.
+
+- **`class StringCSVParserStream`**
+  - `TransformStream<string, CSVRecord>` for streaming string parsing.
+  - Wraps Parser instances (accepts parser in constructor, doesn't construct internally).
+  - Configurable backpressure handling via `backpressureCheckInterval` option.
+  - Custom queuing strategies support for fine-tuned performance.
+- **`class BinaryCSVParserStream`**
+  - `TransformStream<BufferSource, CSVRecord>` for streaming binary parsing.
+  - Handles UTF-8 multi-byte characters across chunk boundaries.
+  - Integration-ready for fetch API and file streaming.
+  - Backpressure management with configurable check intervals.
+- **`createStringCSVLexerTransformer()`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/createStringCSVLexerTransformer.html)
+  - Factory function to create a StringCSVLexerTransformer with customizable queuing strategies.
+- **`createCSVRecordAssemblerTransformer()`**: [📑](https://kamiazya.github.io/web-csv-toolbox/functions/createCSVRecordAssemblerTransformer.html)
+  - Factory function to create a CSVRecordAssemblerTransformer with cooperative backpressure support.
+
+These factory functions are the recommended way to create transformer instances. They encapsulate internal lexer/assembler initialization and provide sensible defaults, insulating your code from internal implementation changes. Direct class instantiation (`new StringCSVLexerTransformer(customLexer)`) is only needed when injecting a custom lexer implementation—see [Custom Lexer/Assembler](./docs/how-to-guides/custom-csv-parser.md#low-level-custom-lexerassembler) for advanced use cases.
 
 #### Customizing Queuing Strategies
 
-Both `CSVLexerTransformer` and `CSVRecordAssemblerTransformer` support custom queuing strategies following the Web Streams API pattern. Strategies are passed as constructor arguments with **data-type-aware size counting** and **configurable backpressure handling**.
+Both `createStringCSVLexerTransformer()` and `createCSVRecordAssemblerTransformer()` support custom queuing strategies following the Web Streams API pattern. Strategies are passed as function arguments with **data-type-aware size counting** and **configurable backpressure handling**.
 
-**Constructor signature:**
+**Function signature:**
 ```typescript
-new CSVLexerTransformer(options?, writableStrategy?, readableStrategy?)
-new CSVRecordAssemblerTransformer(options?, writableStrategy?, readableStrategy?)
+createStringCSVLexerTransformer(options?, streamOptions?, writableStrategy?, readableStrategy?)
+createCSVRecordAssemblerTransformer(options?, streamOptions?, writableStrategy?, readableStrategy?)
 ```
 
 **Default queuing strategies (starting points, not benchmarked):**
 ```typescript
-// CSVLexerTransformer defaults
-new CSVLexerTransformer(
+// StringCSVLexerTransformer defaults
+createStringCSVLexerTransformer(
+  { delimiter: ',' },                  // CSV options
   { backpressureCheckInterval: 100 },  // Check every 100 tokens
   {
     highWaterMark: 65536,              // 64KB of characters
@@ -508,8 +620,9 @@ new CSVLexerTransformer(
 )
 
 // CSVRecordAssemblerTransformer defaults
-new CSVRecordAssemblerTransformer(
-  { backpressureCheckInterval: 10 },  // Check every 10 records
+createCSVRecordAssemblerTransformer(
+  { header: ['name', 'age'] },         // Assembler options
+  { backpressureCheckInterval: 10 },   // Check every 10 records
   new CountQueuingStrategy({ highWaterMark: 1024 }),  // 1024 tokens
   new CountQueuingStrategy({ highWaterMark: 256 })    // 256 records
 )
@@ -544,12 +657,16 @@ new CSVRecordAssemblerTransformer(
 
 **Example - High-throughput server:**
 ```typescript
-import { CSVLexerTransformer, CSVRecordAssemblerTransformer } from 'web-csv-toolbox';
+import {
+  createStringCSVLexerTransformer,
+  createCSVRecordAssemblerTransformer
+} from 'web-csv-toolbox';
 
 const response = await fetch('large-dataset.csv');
 await response.body
   .pipeThrough(new TextDecoderStream())
-  .pipeThrough(new CSVLexerTransformer(
+  .pipeThrough(createStringCSVLexerTransformer(
+    { delimiter: ',' },
     { backpressureCheckInterval: 200 },  // Less frequent checks
     {
       highWaterMark: 131072,             // 128KB
@@ -557,8 +674,9 @@ await response.body
     },
     new CountQueuingStrategy({ highWaterMark: 2048 })  // 2048 tokens
   ))
-  .pipeThrough(new CSVRecordAssemblerTransformer(
-    { backpressureCheckInterval: 20 },  // Less frequent checks
+  .pipeThrough(createCSVRecordAssemblerTransformer(
+    {},                                  // Use default assembler options
+    { backpressureCheckInterval: 20 },   // Less frequent checks
     new CountQueuingStrategy({ highWaterMark: 2048 }),  // 2048 tokens
     new CountQueuingStrategy({ highWaterMark: 512 })    // 512 records
   ))
@@ -567,10 +685,16 @@ await response.body
 
 **Example - Slow consumer (API writes):**
 ```typescript
+import {
+  createStringCSVLexerTransformer,
+  createCSVRecordAssemblerTransformer
+} from 'web-csv-toolbox';
+
 await csvStream
-  .pipeThrough(new CSVLexerTransformer())  // Use defaults
-  .pipeThrough(new CSVRecordAssemblerTransformer(
-    { backpressureCheckInterval: 2 },  // Very responsive
+  .pipeThrough(createStringCSVLexerTransformer())  // Use defaults
+  .pipeThrough(createCSVRecordAssemblerTransformer(
+    {},                                  // Use default assembler options
+    { backpressureCheckInterval: 2 },    // Very responsive
     new CountQueuingStrategy({ highWaterMark: 512 }),
     new CountQueuingStrategy({ highWaterMark: 64 })
   ))
@@ -608,6 +732,7 @@ but it takes time to load the WebAssembly module.
 - Supports only UTF-8 encoding csv data.
 - Quotation characters are only `"`. (Double quotation mark)
   - If you pass a different character, it will throw an error.
+- Record output is always object-shaped; `outputFormat: 'array'` requires the JavaScript engine (`engine: { wasm: false }`).
 
 ```ts
 import { loadWASM, parseStringToArraySyncWASM } from "web-csv-toolbox";
@@ -640,14 +765,52 @@ console.log(result);
 | `maxBufferSize`  | Maximum internal buffer size (characters)  | `10 * 1024 * 1024`   | Set to `Number.POSITIVE_INFINITY` to disable (not recommended for untrusted input). Measured in UTF-16 code units. |
 | `maxFieldCount`  | Maximum fields allowed per record     | `100000`     | Set to `Number.POSITIVE_INFINITY` to disable (not recommended for untrusted input) |
 | `header`         | Custom headers for the parsed records | First row    | If not provided, the first row is used as headers                                  |
+| `outputFormat`   | Record shape (`'object'` or `'array'`) | `'object'`   | `'array'` returns type-safe tuples; not available when running through WASM today |
+| `includeHeader`  | Emit header row when using array output | `false` | Only valid with `outputFormat: 'array'` — the header becomes the first emitted record |
+| `columnCountStrategy` | Handle column-count mismatches when a header is provided | `'keep'` for array format / `'pad'` for object format | Choose between `keep`, `pad`, `strict`, or `truncate` to control how rows align with the header |
 | `signal`         | AbortSignal to cancel processing      | `undefined`  | Allows aborting of long-running operations                                         |
+
+#### Record Output Formats
+
+High-level and mid-level parsers now let you choose whether records come back as objects (default) or as tuple-like arrays:
+
+```ts
+const header = ["name", "age"];
+
+// Object output (default)
+for await (const record of parse(csv, { header })) {
+  record.name; // string
+}
+
+// Array output with named tuples
+const rows = await parse.toArray(csv, {
+  header,
+  outputFormat: "array",
+  includeHeader: true,
+  columnCountStrategy: "pad",
+  engine: { wasm: false }, // Array output currently runs on the JS engine only
+});
+// rows[0] === ['name', 'age'] (header row)
+// rows[1] has type readonly [name: string, age: string]
+```
+
+- `outputFormat: 'object'` (default) returns familiar `{ column: value }` objects.
+- `outputFormat: 'array'` returns readonly tuples whose indices inherit names from the header for stronger TypeScript inference.
+- `includeHeader: true` prepends the header row when you also set `outputFormat: 'array'`.
+- `columnCountStrategy` controls how rows with too many or too few columns are treated when a header is present:
+  - `keep`: emit rows exactly as they appear (default for array output with inferred headers)
+  - `pad`: fill short rows with `undefined` and truncate long rows (default for object output)
+  - `strict`: throw if the row length differs from the header
+  - `truncate`: discard columns beyond the header length without padding short rows
+
+> ⚠️ Array output is not yet available inside the WebAssembly execution path. If you request `outputFormat: 'array'`, force the JavaScript engine with `engine: { wasm: false }` (or run in an environment where WASM is disabled).
 
 ### Advanced Options (Binary-Specific) 🧬
 
 | Option                            | Description                                       | Default | Notes                                                                                                                                                     |
 | --------------------------------- | ------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `charset`                         | Character encoding for binary CSV inputs          | `utf-8` | See [Encoding API Compatibility](https://developer.mozilla.org/en-US/docs/Web/API/Encoding_API/Encodings) for the encoding formats that can be specified. |
-| `maxBinarySize`                   | Maximum binary size for ArrayBuffer/Uint8Array inputs (bytes) | `100 * 1024 * 1024` (100MB) | Set to `Number.POSITIVE_INFINITY` to disable (not recommended for untrusted input) |
+| `maxBinarySize`                   | Maximum binary size for BufferSource inputs (bytes) | `100 * 1024 * 1024` (100MB) | Set to `Number.POSITIVE_INFINITY` to disable (not recommended for untrusted input) |
 | `decompression`                   | Decompression algorithm for compressed CSV inputs |         | See [DecompressionStream Compatibility](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream#browser_compatibility). Default support: gzip, deflate. deflate-raw is runtime-dependent and experimental (requires `allowExperimentalCompressions: true` for Response/Request inputs). |
 | `ignoreBOM`                       | Whether to ignore Byte Order Mark (BOM)           | `false` | See [TextDecoderOptions.ignoreBOM](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoderStream/ignoreBOM) for more information about the BOM.      |
 | `fatal`                           | Throw an error on invalid characters              | `false` | See [TextDecoderOptions.fatal](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoderStream/fatal) for more information.                            |
@@ -775,7 +938,7 @@ const records = parseStringToArraySyncWASM(csvString);
 
 For production use with untrusted input, consider:
 - Setting timeouts using `AbortSignal.timeout()` to prevent resource exhaustion
-- Using `maxBinarySize` option to limit ArrayBuffer/Uint8Array inputs (default: 100MB bytes)
+- Using `maxBinarySize` option to limit BufferSource inputs (default: 100MB bytes)
 - Using `maxBufferSize` option to limit internal buffer size (default: 10M characters)
 - Using `maxFieldCount` option to limit fields per record (default: 100,000)
 - Implementing additional file size limits at the application level

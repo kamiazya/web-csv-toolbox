@@ -1,10 +1,8 @@
 import type {
   DEFAULT_DELIMITER,
   DEFAULT_QUOTATION,
-  Field,
-  FieldDelimiter,
+  Delimiter,
   Newline,
-  RecordDelimiter,
 } from "@/core/constants.ts";
 
 /**
@@ -89,41 +87,82 @@ export interface TokenLocation {
 }
 
 /**
- * Field token type.
+ * Base token properties shared by all token types.
+ *
+ * This is the common structure for unified field tokens.
+ * The `delimiter` property indicates what delimiter follows this field.
+ *
  * @category Types
  */
-export interface FieldToken {
-  type: typeof Field;
+export interface BaseToken {
+  /** The field value */
   value: string;
+  /** What delimiter follows this field */
+  delimiter: Delimiter;
+  /** Length of the delimiter in characters (1 for comma/LF/CR, 2 for CRLF, 0 for EOF) */
+  delimiterLength: number;
+}
+
+/**
+ * Token without location tracking.
+ *
+ * This is the optimized token format where only field tokens are emitted.
+ * The `next` property indicates what delimiter follows this field.
+ *
+ * @category Types
+ */
+export interface TokenNoLocation extends BaseToken {}
+
+/**
+ * Token with location tracking.
+ *
+ * This is the optimized token format where only field tokens are emitted,
+ * with location information included.
+ *
+ * @category Types
+ */
+export interface TokenWithLocation extends BaseToken {
+  /** Location information for error reporting */
   location: TokenLocation;
 }
 
 /**
- * Field delimiter token type.
+ * Token type.
+ *
+ * This is the optimized token format that reduces token count by 50%.
+ * Instead of emitting separate Field, FieldDelimiter, and RecordDelimiter tokens,
+ * only unified field tokens are emitted with the `delimiter` property indicating
+ * what delimiter follows.
+ *
  * @category Types
+ * @template TrackLocation - Whether to include location information (default: false)
+ *
+ * @example Without location tracking (default, fastest)
+ * ```ts
+ * // CSV: "a,b,c\n"
+ * // Tokens:
+ * // { value: "a", delimiter: Delimiter.Field, delimiterLength: 1 }
+ * // { value: "b", delimiter: Delimiter.Field, delimiterLength: 1 }
+ * // { value: "c", delimiter: Delimiter.Record, delimiterLength: 1 }
+ * ```
+ *
+ * @example With CRLF
+ * ```ts
+ * // CSV: "a,b\r\n"
+ * // Tokens:
+ * // { value: "a", delimiter: Delimiter.Field, delimiterLength: 1 }
+ * // { value: "b", delimiter: Delimiter.Record, delimiterLength: 2 }  // CRLF = 2
+ * ```
  */
-export interface FieldDelimiterToken {
-  type: typeof FieldDelimiter;
-  value: string;
-  location: TokenLocation;
-}
+export type Token<TrackLocation extends boolean = false> =
+  TrackLocation extends true ? TokenWithLocation : TokenNoLocation;
 
 /**
- * Record delimiter token type.
+ * Any token type (with or without location).
+ * Used for APIs that accept tokens regardless of location tracking.
  * @category Types
  */
-export interface RecordDelimiterToken {
-  type: typeof RecordDelimiter;
-  value: string;
-  location: TokenLocation;
-}
-
-/**
- * Token is a atomic unit of a CSV file.
- * It can be a field, field delimiter, or record delimiter.
- * @category Types
- */
-export type Token = FieldToken | FieldDelimiterToken | RecordDelimiterToken;
+export type AnyToken = Token<true> | Token<false>;
 
 /**
  * AbortSignal Options.
@@ -206,6 +245,27 @@ export interface SourceOption {
 }
 
 /**
+ * Backpressure control options for streaming operations.
+ * @category Types
+ */
+export interface BackpressureOptions {
+  /**
+   * Interval (in items) to check for backpressure.
+   *
+   * @remarks
+   * Lower values = more responsive to backpressure but slight performance overhead.
+   * Higher values = less overhead but slower backpressure response.
+   *
+   * The default value varies by implementation:
+   * - Lexer/Parser streams: 100 (per 100 tokens/records)
+   * - Assembler streams: 10 (per 10 records)
+   *
+   * @default varies by implementation
+   */
+  backpressureCheckInterval?: number;
+}
+
+/**
  * CSV Common Options.
  * @category Types
  */
@@ -255,7 +315,7 @@ export interface CommonOptions<
  * CSV Parsing Options for binary.
  * @category Types
  */
-export interface BinaryOptions {
+export interface BinaryOptions<Charset extends string = string> {
   /**
    * If the binary is compressed by a compression algorithm,
    * the decompressed CSV can be parsed by specifying the algorithm.
@@ -277,7 +337,7 @@ export interface BinaryOptions {
    *
    * @default 'utf-8'
    */
-  charset?: string | undefined;
+  charset?: Charset | undefined;
   /**
    * Maximum binary size in bytes for ArrayBuffer/Uint8Array inputs.
    *
@@ -418,95 +478,340 @@ export interface BinaryOptions {
 }
 
 /**
+ * Options for enabling location tracking in lexer output.
+ * @category Types
+ */
+export interface TrackLocationOption<TrackLocation extends boolean = false> {
+  /**
+   * Enable location tracking for tokens.
+   *
+   * @remarks
+   * When enabled, tokens include `location` with `start`, `end` Position objects
+   * and `rowNumber`. This is useful for error reporting but adds overhead.
+   *
+   * **Performance impact**:
+   * - `false` (default): No location tracking, maximum performance
+   * - `true`: Full location tracking with Position objects
+   *
+   * **When to enable**:
+   * - Custom error handling that needs line/column information
+   * - Building source maps or editors
+   * - Debugging CSV parsing issues
+   *
+   * **Note**: High-level APIs (parseString, etc.) always use `trackLocation: false`
+   * for performance. This option is only available in low-level Lexer APIs.
+   *
+   * @default false
+   *
+   * @example
+   * ```ts
+   * // No location tracking (default, fastest)
+   * const lexer = new FlexibleStringCSVLexer();
+   * for (const token of lexer.lex(csv)) {
+   *   console.log(token); // { type: Field, value: 'foo' }
+   * }
+   *
+   * // With location tracking
+   * const lexer = new FlexibleStringCSVLexer({ trackLocation: true });
+   * for (const token of lexer.lex(csv)) {
+   *   console.log(token);
+   *   // { type: Field, value: 'foo', location: { start: {...}, end: {...}, rowNumber: 1 } }
+   * }
+   * ```
+   */
+  trackLocation?: TrackLocation;
+}
+
+/**
  * CSV Lexer Transformer Options.
  * @category Types
  */
 export interface CSVLexerTransformerOptions<
   Delimiter extends string = DEFAULT_DELIMITER,
   Quotation extends string = DEFAULT_QUOTATION,
+  TrackLocation extends boolean = false,
 > extends CommonOptions<Delimiter, Quotation>,
+    TrackLocationOption<TrackLocation>,
     AbortSignalOptions {}
 
 /**
- * CSV Lexer Transformer Stream Options.
- * Options for CSVLexerTransformer stream behavior.
+ * String CSV Lexer Transformer Stream Options.
+ * Options for StringCSVLexerTransformer stream behavior.
  * @category Types
  */
-export interface CSVLexerTransformerStreamOptions {
+export interface StringCSVLexerTransformerStreamOptions
+  extends BackpressureOptions {
   /**
-   * How often to check for backpressure (in number of tokens processed).
-   *
-   * Lower values = more responsive to backpressure but slight performance overhead.
-   * Higher values = less overhead but slower backpressure response.
-   *
    * @default 100
    */
   backpressureCheckInterval?: number;
 }
 
 /**
- * CSV Record Assembler Options.
+ * CSV Lexer Transformer Stream Options.
+ * Options for CSVLexerTransformer stream behavior.
+ * @category Types
+ */
+export interface CSVLexerTransformerStreamOptions extends BackpressureOptions {
+  /**
+   * @default 100
+   */
+  backpressureCheckInterval?: number;
+}
+
+/**
+ * Options for creating a StringCSVLexer.
+ *
+ * @category Types
+ */
+export interface StringCSVLexerOptions<
+  Delimiter extends string = DEFAULT_DELIMITER,
+  Quotation extends string = DEFAULT_QUOTATION,
+  TrackLocation extends boolean = false,
+> extends CommonOptions<Delimiter, Quotation>,
+    TrackLocationOption<TrackLocation>,
+    AbortSignalOptions,
+    EngineOptions {}
+
+/**
+ * Base options shared by all CSV Record Assembler configurations.
+ * @category Types
+ */
+type CSVRecordAssemblerBaseOptions = SourceOption &
+  AbortSignalOptions & {
+    /**
+     * Maximum number of fields allowed in a single record.
+     *
+     * @default 100000
+     */
+    maxFieldCount?: number;
+
+    /**
+     * Skip empty lines during parsing.
+     *
+     * @default false
+     */
+    skipEmptyLines?: boolean;
+  };
+
+/**
+ * Common interface for CSV Record Assembler options (without type constraints).
+ * Use this when you need to extend CSV assembler options in other interfaces.
+ * For type-safe options with compile-time validation, use CSVRecordAssemblerOptions.
+ * @category Types
+ */
+export interface CSVRecordAssemblerCommonOptions<
+  Header extends ReadonlyArray<string>,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends SourceOption,
+    AbortSignalOptions {
+  header?: Header;
+  outputFormat?: OutputFormat;
+  includeHeader?: boolean;
+  columnCountStrategy?: Strategy;
+  maxFieldCount?: number;
+  skipEmptyLines?: boolean;
+}
+
+/**
+ * Options for creating a CSV record assembler via factory function.
+ *
+ * @category Types
+ */
+export interface CSVRecordAssemblerFactoryOptions<
+  Header extends ReadonlyArray<string>,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends CSVRecordAssemblerCommonOptions<Header, OutputFormat, Strategy>,
+    EngineOptions {}
+
+/**
+ * CSV Record Assembler Options with type-level constraints.
  * @category Types
  *
  * @remarks
- * If you specify `header: ['foo', 'bar']`,
- * the first record will be treated as a normal record.
+ * This type uses conditional types to enforce the following constraints at compile-time:
  *
- * If you don't specify `header`,
- * the first record will be treated as a header.
+ * **Headerless Mode (`header: []`)**:
+ * - Requires `outputFormat: 'array'`
+ * - Only allows `columnCountStrategy: 'keep'` (or omit for default)
+ * - All rows are treated as data (no header inference)
+ *
+ * **Normal Mode (header inferred or explicit)**:
+ * - `header: undefined` → infer from first row
+ * - `header: ['col1', ...]` → explicit header
+ * - Array output can use any {@link ColumnCountStrategy}; object output supports only `'fill'` or `'strict'`
+ *
+ * @example Type-safe headerless mode
+ * ```ts
+ * // ✓ Valid: headerless with array format
+ * const opts1: CSVRecordAssemblerOptions<readonly []> = {
+ *   header: [],
+ *   outputFormat: 'array',
+ *   columnCountStrategy: 'keep'
+ * };
+ *
+ * // ✗ Type error: headerless requires array format
+ * const opts2: CSVRecordAssemblerOptions<readonly []> = {
+ *   header: [],
+ *   outputFormat: 'object' // Error!
+ * };
+ *
+ * // ✗ Type error: headerless only allows 'keep' strategy
+ * const opts3: CSVRecordAssemblerOptions<readonly []> = {
+ *   header: [],
+ *   outputFormat: 'array',
+ *   columnCountStrategy: 'strict' // Error!
+ * };
+ * ```
  */
-export interface CSVRecordAssemblerOptions<Header extends ReadonlyArray<string>>
-  extends SourceOption,
-    AbortSignalOptions {
-  /**
-   * CSV header.
-   *
-   * @remarks
-   * If you specify this option,
-   * the first record will be treated as a normal record.
-   *
-   * If you don't specify this option,
-   * the first record will be treated as a header.
-   *
-   * @default undefined
-   */
-  header?: Header;
-  /**
-   * Maximum number of fields allowed per record.
-   *
-   * @remarks
-   * This option limits the number of columns/fields in a CSV record
-   * to prevent memory exhaustion attacks. When a record exceeds this limit,
-   * a {@link FieldCountLimitError} will be thrown.
-   *
-   * Set to `Number.POSITIVE_INFINITY` to disable the limit (not recommended for untrusted input).
-   *
-   * @default 100000
-   */
-  maxFieldCount?: number;
+export type CSVRecordAssemblerOptions<Header extends ReadonlyArray<string>> =
+  Header extends readonly []
+    ? // Headerless mode: strict constraints
+      CSVRecordAssemblerBaseOptions & {
+        /**
+         * CSV header specification.
+         * For headerless mode, must be an empty array.
+         */
+        header: readonly [];
 
-  /**
-   * When true, completely empty lines (with only delimiters or whitespace)
-   * will be skipped during parsing.
-   *
-   * @default false
-   */
-  skipEmptyLines?: boolean;
-}
+        /**
+         * Output format for CSV records.
+         * Headerless mode requires array format.
+         */
+        outputFormat: "array";
+
+        /**
+         * Strategy for handling column count mismatches.
+         * Headerless mode only supports 'keep' strategy.
+         *
+         * @default 'keep'
+         */
+        columnCountStrategy?: "keep";
+
+        /**
+         * Include header row as the first element in array output.
+         * Not applicable in headerless mode (no header to include).
+         *
+         * @default false
+         */
+        includeHeader?: boolean;
+      }
+    : // Normal mode: flexible configuration (object vs array branches)
+        | (Omit<CSVRecordAssemblerBaseOptions, "outputFormat"> & {
+            /**
+             * CSV header specification.
+             *
+             * @remarks
+             * **Behavior by value**:
+             * - `undefined` (default): First row is automatically inferred as the header
+             * - `['col1', 'col2', ...]`: Explicit header, first row is treated as data
+             *
+             * @default undefined (infer from first row)
+             */
+            header?: Header;
+
+            /**
+             * Output format for CSV records.
+             *
+             * @remarks
+             * - `'object'` (default): Records are returned as objects with header keys
+             * - `'array'`: Records are returned as readonly arrays (named tuples when header is provided)
+             *
+             * @default 'object'
+             *
+             * @example
+             * ```ts
+             * // With 'object' format (default)
+             * { name: 'Alice', age: '30' }
+             *
+             * // With 'array' format
+             * ['Alice', '30'] // Type: readonly [name: string, age: string]
+             * ```
+             */
+            outputFormat?: CSVOutputFormat;
+
+            /**
+             * Column-count strategy for object output.
+             *
+             * @remarks
+             * - `'fill'` (default): Always emit every header key, padding missing values with empty string.
+             * - `'strict'`: Enforce exact column counts and throw on mismatch.
+             */
+            columnCountStrategy?: ObjectFormatColumnCountStrategy;
+
+            /**
+             * `includeHeader` is not supported for object output.
+             */
+            includeHeader?: never;
+          })
+        | (Omit<CSVRecordAssemblerBaseOptions, "outputFormat"> & {
+            /**
+             * CSV header specification (required for strategies other than 'fill'/'keep').
+             */
+            header?: Header;
+
+            /**
+             * Output format for CSV records.
+             *
+             * @remarks
+             * `'array'` returns records as readonly tuples. Enables `includeHeader`.
+             */
+            outputFormat: "array";
+
+            /**
+             * Include header row as the first element in array output.
+             *
+             * @default false
+             */
+            includeHeader?: boolean;
+
+            /**
+             * Column-count strategy for array output.
+             *
+             * @remarks
+             * Choose according to purpose:
+             * - `'fill'`: Pad with `""` and trim excess columns.
+             * - `'keep'`: Preserve ragged rows (also required for `header: []`).
+             * - `'truncate'`: Drop extra columns but leave short rows untouched.
+             * - `'sparse'`: Pad with `undefined` (requires an explicit header).
+             * - `'strict'`: Throw on any mismatch.
+             */
+            columnCountStrategy?: ColumnCountStrategy;
+          });
 
 /**
  * CSV Record Assembler Transformer Stream Options.
  * Options for CSVRecordAssemblerTransformer stream behavior.
  * @category Types
  */
-export interface CSVRecordAssemblerTransformerStreamOptions {
+export interface CSVRecordAssemblerTransformerStreamOptions
+  extends BackpressureOptions {
   /**
-   * How often to check for backpressure (in number of records processed).
-   *
-   * Lower values = more responsive to backpressure but slight performance overhead.
-   * Higher values = less overhead but slower backpressure response.
-   *
    * @default 10
+   */
+  backpressureCheckInterval?: number;
+}
+
+/**
+ * Options for BinaryCSVParserStream.
+ * @category Types
+ */
+export interface BinaryCSVParserStreamOptions extends BackpressureOptions {
+  /**
+   * @default 100
+   */
+  backpressureCheckInterval?: number;
+}
+
+/**
+ * Options for StringCSVParserStream.
+ * @category Types
+ */
+export interface StringCSVParserStreamOptions extends BackpressureOptions {
+  /**
+   * @default 100
    */
   backpressureCheckInterval?: number;
 }
@@ -616,7 +921,7 @@ export interface QueuingStrategyConfig {
    *
    * @default `{ highWaterMark: 1024 }` (1024 tokens)
    */
-  lexerReadable?: QueuingStrategy<Token>;
+  lexerReadable?: QueuingStrategy<AnyToken>;
 
   /**
    * Queuing strategy for the assembler's writable side (token input).
@@ -626,7 +931,7 @@ export interface QueuingStrategyConfig {
    *
    * @default `{ highWaterMark: 1024 }` (1024 tokens)
    */
-  assemblerWritable?: QueuingStrategy<Token>;
+  assemblerWritable?: QueuingStrategy<AnyToken>;
 
   /**
    * Queuing strategy for the assembler's readable side (record output).
@@ -678,7 +983,7 @@ interface BaseEngineConfig {
    * - Files smaller than threshold: Use `blob.arrayBuffer()` + `parseBinary()`
    *   - ✅ Faster for small files
    *   - ❌ Loads entire file into memory
-   * - Files equal to or larger than threshold: Use `blob.stream()` + `parseUint8ArrayStream()`
+   * - Files equal to or larger than threshold: Use `blob.stream()` + `parseBinaryStream()`
    *   - ✅ Memory-efficient for large files
    *   - ❌ Slight streaming overhead
    *
@@ -996,46 +1301,495 @@ export interface EngineOptions {
 }
 
 /**
- * Parse options for CSV string.
+ * Helper type to infer the output format from ParseOptions.
+ *
  * @category Types
+ *
+ * @remarks
+ * This type extracts the output format from options and defaults to 'object' if not specified.
+ */
+export type InferFormat<Options> = Options extends { outputFormat: infer F }
+  ? F extends CSVOutputFormat
+    ? F
+    : "object"
+  : "object";
+
+/**
+ * Helper type to infer the column count strategy from ParseOptions.
+ *
+ * @category Types
+ *
+ * @remarks
+ * This type extracts the columnCountStrategy from options and defaults to 'fill' if not specified.
+ */
+export type InferStrategy<Options> = Options extends {
+  columnCountStrategy: infer S;
+}
+  ? S extends ColumnCountStrategy
+    ? S
+    : "fill"
+  : "fill";
+
+/**
+ * Helper type to get the CSV record type based on header and options.
+ *
+ * @category Types
+ *
+ * @remarks
+ * This type determines the CSVRecord type based on the header, output format, and columnCountStrategy in options.
+ * For array format with 'sparse' strategy, fields are typed as `string | undefined`.
+ */
+export type InferCSVRecord<
+  Header extends ReadonlyArray<string>,
+  Options = Record<string, never>,
+> = CSVRecord<Header, InferFormat<Options>, InferStrategy<Options>>;
+
+/**
+ * CSV processing specification options.
+ *
+ * @category Types
+ *
+ * @remarks
+ * Defines how CSV data should be processed, including parsing behavior, output format,
+ * and data handling strategies. This excludes execution strategy (worker, WASM, etc.)
+ * which is defined separately in {@link EngineOptions}.
+ *
+ * This type is used by low-level Parser classes that focus on CSV processing logic
+ * without concerning themselves with execution strategy. High-level APIs combine this
+ * with {@link EngineOptions} via {@link ParseOptions}.
+ *
+ * **Included settings:**
+ * - CSV syntax: delimiter, quotation, maxBufferSize
+ * - Record assembly: header, outputFormat, includeHeader, columnCountStrategy
+ * - Processing control: signal, source, maxFieldCount, skipEmptyLines
+ *
+ * **Excluded settings:**
+ * - Execution strategy: engine (worker, WASM configuration)
+ *
+ * @example Low-level API usage
+ * ```ts
+ * const parser = new FlexibleStringObjectCSVParser({
+ *   delimiter: ',',
+ *   quotation: '"',
+ *   header: ['name', 'age'],
+ *   outputFormat: 'object',
+ *   signal: abortController.signal,
+ *   // engine is NOT available here
+ * });
+ * ```
+ *
+ * @example High-level API (via ParseOptions)
+ * ```ts
+ * parseString(csv, {
+ *   delimiter: ',',
+ *   header: ['name', 'age'],
+ *   // ↓ Also includes execution strategy
+ *   engine: { worker: true }
+ * });
+ * ```
+ */
+export interface CSVProcessingOptions<
+  Header extends ReadonlyArray<string> = ReadonlyArray<string>,
+  Delimiter extends string = DEFAULT_DELIMITER,
+  Quotation extends string = DEFAULT_QUOTATION,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends CommonOptions<Delimiter, Quotation>,
+    CSVRecordAssemblerCommonOptions<Header, OutputFormat, Strategy>,
+    AbortSignalOptions {}
+
+/**
+ * Parse options for CSV string (high-level API).
+ *
+ * @category Types
+ *
+ * @remarks
+ * Combines CSV processing specification ({@link CSVProcessingOptions}) with
+ * execution strategy ({@link EngineOptions}). This is the complete options type
+ * for high-level parsing APIs like {@link parseString}, {@link parseStringToStream}, etc.
+ *
+ * For low-level Parser classes, use {@link CSVProcessingOptions} instead.
  */
 export interface ParseOptions<
   Header extends ReadonlyArray<string> = ReadonlyArray<string>,
   Delimiter extends string = DEFAULT_DELIMITER,
   Quotation extends string = DEFAULT_QUOTATION,
-> extends CommonOptions<Delimiter, Quotation>,
-    CSVRecordAssemblerOptions<Header>,
-    EngineOptions,
-    AbortSignalOptions {}
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends CSVProcessingOptions<
+      Header,
+      Delimiter,
+      Quotation,
+      OutputFormat,
+      Strategy
+    >,
+    EngineOptions {}
 
 /**
- * Parse options for CSV binary.
+ * Options for creating a String CSV Parser via factory function.
+ *
  * @category Types
+ */
+export interface StringCSVParserFactoryOptions<
+  Header extends ReadonlyArray<string> = ReadonlyArray<string>,
+  Delimiter extends string = DEFAULT_DELIMITER,
+  Quotation extends string = DEFAULT_QUOTATION,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends CSVProcessingOptions<
+      Header,
+      Delimiter,
+      Quotation,
+      OutputFormat,
+      Strategy
+    >,
+    EngineOptions {}
+
+/**
+ * CSV processing specification options for binary data.
+ *
+ * @category Types
+ *
+ * @remarks
+ * Extends {@link CSVProcessingOptions} with binary-specific options like charset,
+ * decompression, and buffer size limits. This excludes execution strategy.
+ *
+ * Used by low-level Binary Parser classes. High-level APIs use {@link ParseBinaryOptions}
+ * which adds {@link EngineOptions}.
+ *
+ * @example Low-level API usage
+ * ```ts
+ * const parser = new FlexibleBinaryObjectCSVParser({
+ *   delimiter: ',',
+ *   header: ['name', 'age'],
+ *   charset: 'utf-8',
+ *   decompression: 'gzip',
+ *   // engine is NOT available here
+ * });
+ * ```
+ */
+export interface BinaryCSVProcessingOptions<
+  Header extends ReadonlyArray<string> = ReadonlyArray<string>,
+  Delimiter extends string = DEFAULT_DELIMITER,
+  Quotation extends string = DEFAULT_QUOTATION,
+  Charset extends string = string,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends CSVProcessingOptions<
+      Header,
+      Delimiter,
+      Quotation,
+      OutputFormat,
+      Strategy
+    >,
+    BinaryOptions<Charset> {}
+
+/**
+ * Options for creating a Binary CSV Parser via factory function.
+ *
+ * @category Types
+ */
+export interface BinaryCSVParserFactoryOptions<
+  Header extends ReadonlyArray<string> = ReadonlyArray<string>,
+  Delimiter extends string = DEFAULT_DELIMITER,
+  Quotation extends string = DEFAULT_QUOTATION,
+  Charset extends string = string,
+  OutputFormat extends CSVOutputFormat = CSVOutputFormat,
+  Strategy extends ColumnCountStrategy = ColumnCountStrategy,
+> extends BinaryCSVProcessingOptions<
+      Header,
+      Delimiter,
+      Quotation,
+      Charset,
+      OutputFormat,
+      Strategy
+    >,
+    EngineOptions {}
+
+/**
+ * Parse options for CSV binary (high-level API).
+ *
+ * @category Types
+ *
+ * @remarks
+ * Combines binary CSV processing specification ({@link BinaryCSVProcessingOptions})
+ * with execution strategy ({@link EngineOptions}).
  */
 export interface ParseBinaryOptions<
   Header extends ReadonlyArray<string> = ReadonlyArray<string>,
   Delimiter extends string = DEFAULT_DELIMITER,
   Quotation extends string = DEFAULT_QUOTATION,
-> extends ParseOptions<Header, Delimiter, Quotation>,
-    BinaryOptions {}
+> extends BinaryCSVProcessingOptions<Header, Delimiter, Quotation>,
+    EngineOptions {}
+
+/**
+ * Strategy for handling column count mismatches between header and data rows.
+ *
+ * @category Types
+ *
+ * @remarks
+ * **Choose by goal:**
+ * - `'fill'` (default): Keep a consistent shape by padding missing columns with empty string and trimming extra columns (arrays & objects).
+ * - `'strict'`: Enforce schema correctness by throwing whenever a row length differs from the header (arrays & objects).
+ * - `'keep'`: Preserve ragged rows exactly as parsed (array format only; required when `header: []`).
+ * - `'truncate'`: Drop trailing columns from long rows while leaving short rows untouched (array format only).
+ * - `'sparse'`: Allow optional columns by padding with `undefined` (array format only, explicit header required so the target width is known).
+ *
+ * **Format-specific availability**:
+ * - *Object output*: only `'fill'` and `'strict'` are valid. Selecting `'keep'`, `'truncate'`, or `'sparse'` results in a runtime/type error.
+ * - *Array output*: all strategies are available.
+ *
+ * **Header requirements**:
+ * - Headerless mode (`header: []`) mandates `'keep'`.
+ * - Inferred headers (`header` omitted) permit `'fill'` (default) or `'keep'`; other strategies need a declared header so the target column count is known.
+ * - `'sparse'`, `'strict'`, and `'truncate'` all require an explicit header.
+ *
+ * **Defaults:**
+ * - Array format → `'fill'`
+ * - Object format → `'fill'`
+ *
+ * @example Array format examples
+ *
+ * ```ts
+ * // Header: ['name', 'age', 'city']
+ * // Input row: 'Alice,30'
+ * // outputFormat: 'array'
+ *
+ * // fill → ['Alice', '30', ''] (padded with empty string)
+ * // sparse → ['Alice', '30', undefined] (padded with undefined)
+ * // keep → ['Alice', '30'] (short row kept as-is)
+ * // strict → Error thrown (length mismatch)
+ * // truncate → ['Alice', '30'] (short row kept as-is, only truncates long rows)
+ * ```
+ *
+ * @example Object format examples
+ *
+ * ```ts
+ * // Header: ['name', 'age', 'city']
+ * // Input row: 'Alice,30'
+ * // outputFormat: 'object'
+ *
+ * // fill → { name: 'Alice', age: '30', city: '' } (all keys present with empty string)
+ * // strict → Error thrown (length mismatch)
+ * // keep → Error (object format requires 'fill' or 'strict')
+ * // truncate → Error (object format requires 'fill' or 'strict')
+ * // sparse → Error (not supported for object format)
+ * ```
+ */
+export type ColumnCountStrategy =
+  | "fill"
+  | "sparse"
+  | "keep"
+  | "strict"
+  | "truncate";
+
+/**
+ * Column count strategies allowed for object format.
+ *
+ * @category Types
+ *
+ * @remarks
+ * Object format does not support 'sparse' strategy because objects cannot
+ * have undefined values in a type-safe manner. Likewise, 'keep' and 'truncate'
+ * would drop keys or change row shape, so object output only allows 'fill'
+ * (default) or 'strict'.
+ *
+ * - `'fill'`: Fill missing fields with empty string (default)
+ * - `'keep'`: Not allowed (throws). Use array output if you need ragged rows.
+ * - `'strict'`: Throw error if column count doesn't match header
+ * - `'truncate'`: Not allowed (throws). Use array output to drop extra fields.
+ */
+export type ObjectFormatColumnCountStrategy = Extract<
+  ColumnCountStrategy,
+  "fill" | "strict"
+>;
+
+/**
+ * CSV output format type.
+ *
+ * @category Types
+ *
+ * @remarks
+ * Determines the format of parsed CSV records:
+ * - `"object"`: Records are returned as objects with header fields as keys
+ * - `"array"`: Records are returned as arrays/tuples
+ *
+ * @example Object format
+ * ```ts
+ * const parser = createStringCSVParser({
+ *   header: ['name', 'age'],
+ *   outputFormat: 'object' // CSVOutputFormat
+ * });
+ * // Returns: { name: 'Alice', age: '30' }
+ * ```
+ *
+ * @example Array format
+ * ```ts
+ * const parser = createStringCSVParser({
+ *   header: ['name', 'age'],
+ *   outputFormat: 'array' // CSVOutputFormat
+ * });
+ * // Returns: ['Alice', '30']
+ * ```
+ */
+export type CSVOutputFormat = "object" | "array";
+
+/**
+ * CSV record as an object (traditional format).
+ *
+ * @category Types
+ * @template Header Header of the CSV.
+ * @template Strategy Column count strategy (must not be 'sparse', default: 'fill')
+ *
+ * @remarks
+ * This type represents a single CSV record as an object,
+ * where each key corresponds to a header field and the value is the field's string content.
+ *
+ * **Important**: Object format does NOT support 'sparse' strategy.
+ * Using 'sparse' with object format will result in a type error at compile time
+ * and a runtime error if attempted.
+ * All strategies for object format produce `string` values (never `undefined`).
+ *
+ * @example
+ *
+ * ```ts
+ * const header = ["foo", "bar"];
+ *
+ * type Record = CSVObjectRecord<typeof header>;
+ * // { foo: string; bar: string }
+ *
+ * const record: Record = { foo: "1", bar: "2" };
+ * ```
+ *
+ * @example Type error for sparse strategy
+ *
+ * ```ts
+ * // This will cause a type error because 'sparse' is not allowed
+ * type InvalidRecord = CSVObjectRecord<["a", "b"], "sparse">;
+ * // Error: Type '"sparse"' does not satisfy the constraint 'ObjectFormatColumnCountStrategy'
+ * ```
+ */
+export type CSVObjectRecord<
+  Header extends ReadonlyArray<string>,
+  Strategy extends ObjectFormatColumnCountStrategy = "fill",
+> = Strategy extends "sparse"
+  ? never // This branch is unreachable due to constraint, but provides safety
+  : Record<Header[number], string>;
+
+/**
+ * CSV record as an array (named tuple format).
+ *
+ * @category Types
+ * @template Header Header of the CSV.
+ * @template Strategy Column count strategy that affects field types (default: 'fill')
+ *
+ * @remarks
+ * This type represents a single CSV record as a readonly array.
+ * When a header is provided, it creates a named tuple with type-safe indexing.
+ * Without a header, it's a variable-length readonly string array.
+ *
+ * **Type safety with columnCountStrategy**:
+ * - `'fill'`, `'keep'`, `'strict'`, `'truncate'`: Fields are typed as `string`
+ * - `'sparse'`: Fields are typed as `string | undefined` (missing fields filled with undefined)
+ *
+ * @example With header (named tuple)
+ *
+ * ```ts
+ * const header = ["name", "age", "city"];
+ *
+ * type Row = CSVArrayRecord<typeof header>;
+ * // readonly [name: string, age: string, city: string]
+ *
+ * const row: Row = ["Alice", "30", "NY"];
+ * row[0]; // name: string (type-safe!)
+ * row.length; // 3 (compile-time constant)
+ * ```
+ *
+ * @example With sparse strategy (allows undefined)
+ *
+ * ```ts
+ * const header = ["name", "age", "city"];
+ *
+ * type Row = CSVArrayRecord<typeof header, 'sparse'>;
+ * // readonly [name: string | undefined, age: string | undefined, city: string | undefined]
+ *
+ * const row: Row = ["Alice", "30", undefined]; // Type-safe!
+ * row[2]; // city: string | undefined
+ * ```
+ *
+ * @example Without header (variable-length)
+ *
+ * ```ts
+ * type Row = CSVArrayRecord<readonly []>;
+ * // readonly string[]
+ *
+ * const row: Row = ["Alice", "30"];
+ * row[0]; // string
+ * row.length; // number (runtime determined)
+ * ```
+ */
+export type CSVArrayRecord<
+  Header extends ReadonlyArray<string>,
+  Strategy extends ColumnCountStrategy = "fill",
+> = Header extends readonly []
+  ? readonly string[]
+  : Strategy extends "sparse"
+    ? { readonly [K in keyof Header]: string | undefined }
+    : { readonly [K in keyof Header]: string };
 
 /**
  * CSV Record.
+ *
  * @category Types
  * @template Header Header of the CSV.
+ * @template Format Output format: 'object' or 'array' (default: 'object')
+ * @template Strategy Column count strategy for array format (default: 'fill')
  *
- * @example Header is ["foo", "bar"]
+ * @remarks
+ * This type represents a single CSV record, which can be either an object or an array
+ * depending on the `Format` type parameter.
+ *
+ * - When `Format` is `'object'` (default): Returns {@link CSVObjectRecord}
+ * - When `Format` is `'array'`: Returns {@link CSVArrayRecord} (named tuple)
+ *
+ * For array format, the `Strategy` parameter affects field types:
+ * - `'sparse'`: Fields are typed as `string | undefined`
+ * - Other strategies: Fields are typed as `string`
+ *
+ * @example Object format (default)
  * ```ts
  * const record: CSVRecord<["foo", "bar"]> = {
  *   foo: "1",
  *   bar: "2",
  * };
  * ```
+ *
+ * @example Array format (named tuple)
+ * ```ts
+ * const header = ["foo", "bar"];
+ * const record: CSVRecord<typeof header, 'array'> = ["1", "2"];
+ * // Type: readonly [foo: string, bar: string]
+ * ```
+ *
+ * @example Array format with sparse strategy
+ * ```ts
+ * const header = ["foo", "bar"];
+ * const record: CSVRecord<typeof header, 'array', 'sparse'> = ["1", undefined];
+ * // Type: readonly [foo: string | undefined, bar: string | undefined]
+ * ```
  */
-export type CSVRecord<Header extends ReadonlyArray<string>> = Record<
-  Header[number],
-  string
->;
+export type CSVRecord<
+  Header extends ReadonlyArray<string>,
+  Format extends CSVOutputFormat = "object",
+  Strategy extends ColumnCountStrategy = "keep",
+> = Format extends "array"
+  ? CSVArrayRecord<Header, Strategy>
+  : Strategy extends "sparse"
+    ? never // sparse is not allowed for object format
+    : CSVObjectRecord<
+        Header,
+        Strategy extends ObjectFormatColumnCountStrategy ? Strategy : "fill"
+      >;
 
 /**
  * Join CSV field array into a CSV-formatted string with proper escaping.
@@ -1160,8 +1914,7 @@ export type CSVString = string | ReadableStream<string>;
  * @category Types
  */
 export type CSVBinary =
-  | Uint8Array
-  | ArrayBuffer
+  | BufferSource
   | ReadableStream<Uint8Array>
   | Response
   | Request
@@ -1323,23 +2076,30 @@ export interface CSVLexerLexOptions {
  * String CSV Lexer interface
  *
  * StringCSVLexer tokenizes string CSV data into fields and records.
+ *
+ * @template TrackLocation - Whether to include location information in tokens (default: false)
  */
-export interface StringCSVLexer {
+export interface StringCSVLexer<TrackLocation extends boolean = false> {
   /**
    * Lexes the given chunk of CSV string data.
    * @param chunk - The chunk of CSV string data to be lexed. Omit to flush remaining data.
    * @param options - Lexer options.
    * @returns An iterable iterator of tokens.
    */
-  lex(chunk?: string, options?: CSVLexerLexOptions): IterableIterator<Token>;
+  lex(
+    chunk?: string,
+    options?: CSVLexerLexOptions,
+  ): IterableIterator<Token<TrackLocation>>;
 }
 
 /**
  * Binary CSV Lexer interface
  *
  * BinaryCSVLexer tokenizes binary CSV data (Uint8Array) into fields and records.
+ *
+ * @template TrackLocation - Whether to include location information in tokens (default: false)
  */
-export interface BinaryCSVLexer {
+export interface BinaryCSVLexer<TrackLocation extends boolean = false> {
   /**
    * Lexes the given chunk of CSV binary data.
    * @param chunk - The chunk of CSV binary data (Uint8Array) to be lexed. Omit to flush remaining data.
@@ -1349,7 +2109,7 @@ export interface BinaryCSVLexer {
   lex(
     chunk?: Uint8Array,
     options?: CSVLexerLexOptions,
-  ): IterableIterator<Token>;
+  ): IterableIterator<Token<TrackLocation>>;
 }
 
 /**
@@ -1362,24 +2122,85 @@ export interface CSVRecordAssemblerAssembleOptions {
    */
   stream?: boolean;
 }
-
 /**
- * CSV Record Assembler interface.
+ * CSV Object Record Assembler interface.
  *
- * CSVRecordAssembler assembles tokens into CSV records.
+ * CSVObjectRecordAssembler assembles tokens into CSV records in object format.
+ * Each record is returned as an object with header keys mapping to field values.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names
+ *
+ * @example
+ * ```typescript
+ * const assembler: CSVObjectRecordAssembler<['name', 'age']> = ...;
+ * for (const record of assembler.assemble(tokens)) {
+ *   console.log(record); // { name: 'Alice', age: '30' }
+ * }
+ * ```
  */
-export interface CSVRecordAssembler<Header extends ReadonlyArray<string>> {
+export interface CSVObjectRecordAssembler<
+  Header extends ReadonlyArray<string>,
+> {
   /**
-   * Assembles tokens into CSV records.
+   * Assembles tokens into CSV records in object format.
    * @param input - A token or iterable of tokens to be assembled. Omit to flush remaining data.
    * @param options - Assembler options.
-   * @returns An iterable iterator of CSV records.
+   * @returns An iterable iterator of CSV records as objects.
    */
   assemble(
-    input?: Token | Iterable<Token>,
+    input?: AnyToken | Iterable<AnyToken>,
     options?: CSVRecordAssemblerAssembleOptions,
-  ): IterableIterator<CSVRecord<Header>>;
+  ): IterableIterator<CSVObjectRecord<Header>>;
 }
+
+/**
+ * CSV Array Record Assembler interface.
+ *
+ * CSVArrayRecordAssembler assembles tokens into CSV records in array format.
+ * Each record is returned as a tuple/array with values in header order.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names (determines array length and named tuple structure)
+ *
+ * @example
+ * ```typescript
+ * const assembler: CSVArrayRecordAssembler<['name', 'age']> = ...;
+ * for (const record of assembler.assemble(tokens)) {
+ *   console.log(record); // ['Alice', '30'] - typed as named tuple
+ * }
+ * ```
+ */
+export interface CSVArrayRecordAssembler<Header extends ReadonlyArray<string>> {
+  /**
+   * Assembles tokens into CSV records in array format.
+   * @param input - A token or iterable of tokens to be assembled. Omit to flush remaining data.
+   * @param options - Assembler options.
+   * @returns An iterable iterator of CSV records as arrays/tuples.
+   */
+  assemble(
+    input?: AnyToken | Iterable<AnyToken>,
+    options?: CSVRecordAssemblerAssembleOptions,
+  ): IterableIterator<CSVArrayRecord<Header>>;
+}
+
+/**
+ * Unified CSV Record Assembler type.
+ *
+ * This is a discriminated union type that can represent either object or array assemblers.
+ * Use this when you need to work with assemblers in a format-agnostic way.
+ *
+ * @template Header - Array of header field names
+ * @template Format - Output format: 'object' or 'array' (default: 'object')
+ */
+export type CSVRecordAssembler<
+  Header extends ReadonlyArray<string>,
+  Format extends CSVOutputFormat = "object",
+> = Format extends "array"
+  ? CSVArrayRecordAssembler<Header>
+  : CSVObjectRecordAssembler<Header>;
 
 /**
  * Options for the parse method
@@ -1416,36 +2237,167 @@ export interface CSVParserOptions<
 }
 
 /**
- * String CSV Parser interface
- * @template Header - The type of the header row
+ * String CSV Parser interface for object output format.
+ *
+ * StringObjectCSVParser parses string CSV data and returns records as objects.
+ * Each record is a key-value object where keys are header field names.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names
+ *
+ * @example
+ * ```typescript
+ * const parser: StringObjectCSVParser<['name', 'age']> = ...;
+ * for (const record of parser.parse('Alice,30\nBob,25')) {
+ *   console.log(record); // { name: 'Alice', age: '30' }
+ * }
+ * ```
  */
-export interface StringCSVParser<
+export interface StringObjectCSVParser<
   Header extends ReadonlyArray<string> = readonly string[],
 > {
   /**
-   * Parse a chunk of CSV string data
+   * Parse a chunk of CSV string data into object records.
    * @param chunk - CSV string chunk to parse (optional for flush)
    * @param options - Parse options
-   * @returns Array of parsed CSV records
+   * @returns Iterable iterator of parsed CSV records as objects
    */
-  parse(chunk?: string, options?: CSVParserParseOptions): CSVRecord<Header>[];
+  parse(
+    chunk?: string,
+    options?: CSVParserParseOptions,
+  ): IterableIterator<CSVObjectRecord<Header>>;
 }
 
 /**
- * Binary CSV Parser interface
- * @template Header - The type of the header row
+ * String CSV Parser interface for array output format.
+ *
+ * StringArrayCSVParser parses string CSV data and returns records as arrays.
+ * Each record is returned as a tuple/array with values in header order.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names
+ *
+ * @example
+ * ```typescript
+ * const parser: StringArrayCSVParser<['name', 'age']> = ...;
+ * for (const record of parser.parse('Alice,30\nBob,25')) {
+ *   console.log(record); // ['Alice', '30'] - typed as named tuple
+ * }
+ * ```
  */
-export interface BinaryCSVParser<
+export interface StringArrayCSVParser<
   Header extends ReadonlyArray<string> = readonly string[],
 > {
   /**
-   * Parse a chunk of CSV binary data
-   * @param chunk - CSV binary chunk (Uint8Array) to parse (optional for flush)
+   * Parse a chunk of CSV string data into array records.
+   * @param chunk - CSV string chunk to parse (optional for flush)
    * @param options - Parse options
-   * @returns Array of parsed CSV records
+   * @returns Iterable iterator of parsed CSV records as arrays/tuples
    */
   parse(
-    chunk?: Uint8Array,
+    chunk?: string,
     options?: CSVParserParseOptions,
-  ): CSVRecord<Header>[];
+  ): IterableIterator<CSVArrayRecord<Header>>;
 }
+
+/**
+ * Unified String CSV Parser type.
+ *
+ * This is a discriminated union type that can represent either object or array parsers.
+ * Use this when you need to work with parsers in a format-agnostic way.
+ *
+ * @template Header - Array of header field names
+ * @template Format - Output format: 'object' or 'array' (default: 'object')
+ */
+export type StringCSVParser<
+  Header extends ReadonlyArray<string> = readonly string[],
+  Format extends CSVOutputFormat = "object",
+> = Format extends "array"
+  ? StringArrayCSVParser<Header>
+  : StringObjectCSVParser<Header>;
+
+/**
+ * Binary CSV Parser interface for object output format.
+ *
+ * BinaryObjectCSVParser parses binary CSV data and returns records as objects.
+ * Each record is a key-value object where keys are header field names.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names
+ *
+ * @example
+ * ```typescript
+ * const parser: BinaryObjectCSVParser<['name', 'age']> = ...;
+ * const data = new TextEncoder().encode('Alice,30\nBob,25');
+ * for (const record of parser.parse(data)) {
+ *   console.log(record); // { name: 'Alice', age: '30' }
+ * }
+ * ```
+ */
+export interface BinaryObjectCSVParser<
+  Header extends ReadonlyArray<string> = readonly string[],
+> {
+  /**
+   * Parse a chunk of CSV binary data into object records.
+   * @param chunk - CSV binary chunk (BufferSource: Uint8Array, ArrayBuffer, or other TypedArray) to parse (optional for flush)
+   * @param options - Parse options
+   * @returns Iterable iterator of parsed CSV records as objects
+   */
+  parse(
+    chunk?: BufferSource,
+    options?: CSVParserParseOptions,
+  ): IterableIterator<CSVObjectRecord<Header>>;
+}
+
+/**
+ * Binary CSV Parser interface for array output format.
+ *
+ * BinaryArrayCSVParser parses binary CSV data and returns records as arrays.
+ * Each record is returned as a tuple/array with values in header order.
+ *
+ * This interface is designed to be easily implemented in Rust/WASM with clear type semantics.
+ *
+ * @template Header - Array of header field names
+ *
+ * @example
+ * ```typescript
+ * const parser: BinaryArrayCSVParser<['name', 'age']> = ...;
+ * const data = new TextEncoder().encode('Alice,30\nBob,25');
+ * for (const record of parser.parse(data)) {
+ *   console.log(record); // ['Alice', '30'] - typed as named tuple
+ * }
+ * ```
+ */
+export interface BinaryArrayCSVParser<
+  Header extends ReadonlyArray<string> = readonly string[],
+> {
+  /**
+   * Parse a chunk of CSV binary data into array records.
+   * @param chunk - CSV binary chunk (BufferSource: Uint8Array, ArrayBuffer, or other TypedArray) to parse (optional for flush)
+   * @param options - Parse options
+   * @returns Iterable iterator of parsed CSV records as arrays/tuples
+   */
+  parse(
+    chunk?: BufferSource,
+    options?: CSVParserParseOptions,
+  ): IterableIterator<CSVArrayRecord<Header>>;
+}
+
+/**
+ * Unified Binary CSV Parser type.
+ *
+ * This is a discriminated union type that can represent either object or array parsers.
+ * Use this when you need to work with parsers in a format-agnostic way.
+ *
+ * @template Header - Array of header field names
+ * @template Format - Output format: 'object' or 'array' (default: 'object')
+ */
+export type BinaryCSVParser<
+  Header extends ReadonlyArray<string> = readonly string[],
+  Format extends CSVOutputFormat = "object",
+> = Format extends "array"
+  ? BinaryArrayCSVParser<Header>
+  : BinaryObjectCSVParser<Header>;

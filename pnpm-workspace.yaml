@@ -4,22 +4,26 @@ packages:
   - examples/*
   - '!examples/deno'
 
+# Supply chain attack mitigation: Block packages published within 48 hours
+# This provides a time buffer to detect malicious package updates before they are installed
+minimumReleaseAge: 2880 # 48 hours in minutes
+
 catalogs:
   default:
     # Build Tools
-    vite: ^7.2.2
+    vite: ^7.3.8
     typescript: ^5.9.3
     '@types/node': ^24.10.1
 
     # Webpack
     webpack: ^5.97.1
     webpack-cli: ^6.0.1
-    webpack-dev-server: ^5.2.0
+    webpack-dev-server: ^5.2.7
     ts-loader: ^9.5.1
     html-webpack-plugin: ^5.6.3
 
     # Dev Server
-    serve: ^14.2.4
+    serve: ^14.2.8
 
     # Benchmarking
     tinybench: ^2.6.0
@@ -27,17 +31,17 @@ catalogs:
     '@codspeed/tinybench-plugin': ^3.1.0
 
     # Code Coverage & Analysis
-    '@codecov/vite-plugin': ^1.9.1
-    '@codecov/webpack-plugin': ^1.9.1
+    '@codecov/vite-plugin': ^2.0.1
+    '@codecov/webpack-plugin': ^2.0.1
 
     # Testing
     '@playwright/test': ^1.49.1
-    vitest: 4.0.3
-    '@vitest/coverage-v8': 4.0.3
+    vitest: 4.1.12
+    '@vitest/coverage-v8': 4.1.12
 
     # Web Frameworks
-    hono: ^4.10.0
-    '@hono/node-server': ^1.19.6
+    hono: ^4.13.23
+    '@hono/node-server': ^2.1.6
 
     # Validation
-    zod: ^4.1.12
+    zod: ^4.6.7

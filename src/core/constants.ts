@@ -72,17 +72,46 @@ export const DEFAULT_ASSEMBLER_MAX_FIELD_COUNT = 100_000;
 export const DEFAULT_BINARY_MAX_SIZE = 100 * 1024 * 1024;
 
 /**
- * FiledDelimiter is a symbol for field delimiter of CSV.
+ * Default backpressure check interval for stream transformers.
+ *
+ * @remarks
+ * This constant defines how often stream transformers check for backpressure
+ * (measured in number of items processed). The transformer yields to the event loop
+ * when backpressure is detected to prevent blocking the main thread.
+ *
+ * Used by CSVLexerTransformer, StringCSVParserStream, and BinaryCSVParserStream.
+ *
  * @category Constants
  */
-export const FieldDelimiter = Symbol.for("web-csv-toolbox.FieldDelimiter");
+export const DEFAULT_STREAM_BACKPRESSURE_CHECK_INTERVAL = 100;
+
 /**
- * RecordDelimiter is a symbol for record delimiter of CSV.
+ * Default backpressure check interval for record assembler transformer.
+ *
+ * @remarks
+ * This constant defines how often the record assembler transformer checks for backpressure
+ * (measured in number of records processed). A lower value than general stream transformers
+ * is used because record assembly is a more granular operation.
+ *
+ * Used by CSVRecordAssemblerTransformer.
+ *
  * @category Constants
  */
-export const RecordDelimiter = Symbol.for("web-csv-toolbox.RecordDelimiter");
+export const DEFAULT_ASSEMBLER_BACKPRESSURE_CHECK_INTERVAL = 10;
+
 /**
- * Field is a symbol for field of CSV.
+ * Delimiter type enumeration for unified token format.
+ *
+ * Used in the new FieldToken format to indicate what follows the field value.
+ * This enables a more efficient token format where only field tokens are emitted.
+ *
  * @category Constants
  */
-export const Field = Symbol.for("web-csv-toolbox.Field");
+export enum Delimiter {
+  /** Next token is a field (followed by field delimiter like comma) */
+  Field = 0,
+  /** Next token is a record delimiter (newline) */
+  Record = 1,
+  // /** End of file/stream */
+  // EOF = 2,
+}

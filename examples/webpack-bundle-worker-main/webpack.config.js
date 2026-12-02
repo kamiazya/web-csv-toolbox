@@ -14,13 +14,6 @@ module.exports = {
     extensions: ['.ts', '.js'],
     conditionNames: ['browser', 'import', 'module', 'default'],
     mainFields: ['browser', 'module', 'main'],
-    fallback: {
-      'node:worker_threads': false,
-      'node:url': false,
-      'node:path': false,
-      'node:fs/promises': false,
-      'node:buffer': false,
-    },
   },
   module: {
     rules: [
@@ -48,9 +41,12 @@ module.exports = {
       template: './index.html',
     }),
     codecovWebpackPlugin({
-      enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
+      enableBundleAnalysis: process.env.CI === 'true',
       bundleName: 'example-webpack-bundle-worker-main',
       ...(process.env.CODECOV_TOKEN && { uploadToken: process.env.CODECOV_TOKEN }),
+      oidc: {
+        useGitHubOIDC: !process.env.CODECOV_TOKEN,
+      },
     }),
   ],
   devServer: {

@@ -50,8 +50,8 @@ export default defineConfig(({ command }) => ({
         "parser/execution/worker/parseBinaryInWorker": "src/parser/execution/worker/parseBinaryInWorker.ts",
         "parser/execution/worker/parseBinaryInWorkerWASM": "src/parser/execution/worker/parseBinaryInWorkerWASM.ts",
         "parser/execution/worker/parseStreamInWorker": "src/parser/execution/worker/parseStreamInWorker.ts",
-        "parser/execution/worker/parseUint8ArrayStreamInWorker": "src/parser/execution/worker/parseUint8ArrayStreamInWorker.ts",
-        "parser/execution/worker/parseUint8ArrayStreamInWorkerWASM": "src/parser/execution/worker/parseUint8ArrayStreamInWorkerWASM.ts",
+        "parser/execution/worker/parseBinaryStreamInWorker": "src/parser/execution/worker/parseBinaryStreamInWorker.ts",
+        "parser/execution/worker/parseBinaryStreamInWorkerWASM": "src/parser/execution/worker/parseBinaryStreamInWorkerWASM.ts",
         "utils/response/getOptionsFromResponse.constants.web": "src/utils/response/getOptionsFromResponse.constants.web.ts",
         "utils/response/getOptionsFromResponse.constants.node": "src/utils/response/getOptionsFromResponse.constants.node.ts",
         "utils/charset/getCharsetValidation.constants.web": "src/utils/charset/getCharsetValidation.constants.web.ts",
@@ -64,7 +64,7 @@ export default defineConfig(({ command }) => ({
       },
     },
     minify: "terser",
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       onwarn(warning, warn) {
         // Suppress WASM file resolution warnings (intentional runtime resolution)
@@ -154,11 +154,6 @@ export default bytes.buffer || bytes;
         const denoWasmPath = join(nodeVirtualDir, "web_csv_toolbox_wasm_bg.deno.wasm.js");
         await writeFile(denoWasmPath, denoWasmContent, "utf-8");
 
-        // Generate source map for Deno WASM loader
-        const denoMapContent = `{"version":3,"sources":[],"names":[],"mappings":""}`;
-        const denoMapPath = join(nodeVirtualDir, "web_csv_toolbox_wasm_bg.deno.wasm.js.map");
-        await writeFile(denoMapPath, denoMapContent, "utf-8");
-
         console.log("[vite:dts] Generated Deno WASM loader: node/_virtual/web_csv_toolbox_wasm_bg.deno.wasm.js");
 
         async function fixDtsFiles(dir: string) {
@@ -207,9 +202,12 @@ export default bytes.buffer || bytes;
       },
     }),
     codecovVitePlugin({
-      enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
+      enableBundleAnalysis: process.env.CI === 'true',
       bundleName: "web-csv-toolbox",
       ...(process.env.CODECOV_TOKEN && { uploadToken: process.env.CODECOV_TOKEN }),
+      oidc: {
+        useGitHubOIDC: !process.env.CODECOV_TOKEN, // Use OIDC only when token is not available
+      },
     }),
   ],
   test: {
@@ -222,6 +220,16 @@ export default bytes.buffer || bytes;
     coverage: {
       provider: "istanbul",
       include: ["src/**/*.ts"],
+      exclude: [
+        "**/*.{test,spec,test-d}.ts",
+        "**/*.browser.{test,spec}.ts",
+        "**/*.node.{test,spec}.ts",
+        "**/test/**",
+        "**/tests/**",
+        "**/__tests__/**",
+      ],
+      reporter: ["text", "json", "html", "clover"],
+      reportsDirectory: "./coverage",
     },
     projects: [
       {
