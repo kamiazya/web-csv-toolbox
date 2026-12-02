@@ -31,6 +31,8 @@ jobs:
   # Build the package and upload it as an artifact
   build:
     name: Build
+    permissions:
+      contents: read
     uses: ./.github/workflows/.build.yaml
     needs: check
   snapshot:
@@ -45,7 +47,7 @@ jobs:
       id-token: write
     steps:
       - name: Validate pull request
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         id: pr_data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,17 +73,18 @@ jobs:
 
                 core.setFailed(errorMessage)
               }
+
+              // Set the PR head SHA as output to prevent TOCTOU attacks
+              core.setOutput('sha', pullRequest.data.head.sha)
             } catch (err) {
               core.setFailed(`Request failed with error ${err}`)
             }
 
-      - name: Checkout default branch
+      - name: Checkout pull request HEAD commit
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-
-      - name: Checkout pull request branch
-        run: gh pr checkout ${{ github.event.issue.number }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ steps.pr_data.outputs.sha }}
 
       - name: Reset changeset entries on changeset-release/main branch
         run: |
@@ -92,7 +95,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
       - name: Create and publish snapshot release
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         id: snapshot-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,29 @@
+import { codecovVitePlugin } from '@codecov/vite-plugin';
+import { defineConfig } from "vite";
+import { resolve } from "node:path";
+
+export default defineConfig({
+  plugins: [
+    codecovVitePlugin({
+      enableBundleAnalysis: process.env.CI === 'true',
+      bundleName: 'example-vite-bundle-worker-main',
+      ...(process.env.CODECOV_TOKEN && { uploadToken: process.env.CODECOV_TOKEN }),
+      oidc: {
+        useGitHubOIDC: !process.env.CODECOV_TOKEN,
+      },
+    }),
+  ],
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+      },
+      external: (id) => {
+        // Exclude Node.js-specific files from browser bundle
+        // These files are in dist/node/ but Vite still discovers them via package.json imports
+        return id.includes('/node/') || id.includes('/node\\');
+      },
+    },
+  },
+});
