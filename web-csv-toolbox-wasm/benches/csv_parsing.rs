@@ -1,6 +1,7 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
 use csv::ReaderBuilder;
 use serde_json::json;
+use std::hint::black_box;
 
 fn parse_csv(input: &str, delimiter: u8) -> String {
     let mut rdr = ReaderBuilder::new()
