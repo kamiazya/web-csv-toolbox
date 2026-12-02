@@ -31,6 +31,8 @@ jobs:
   # Build the package and upload it as an artifact
   build:
     name: Build
+    permissions:
+      contents: read
     uses: ./.github/workflows/.build.yaml
     needs: check
   snapshot:
@@ -71,17 +73,18 @@ jobs:
 
                 core.setFailed(errorMessage)
               }
+
+              // Set the PR head SHA as output to prevent TOCTOU attacks
+              core.setOutput('sha', pullRequest.data.head.sha)
             } catch (err) {
               core.setFailed(`Request failed with error ${err}`)
             }
 
-      - name: Checkout default branch
+      - name: Checkout pull request HEAD commit
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-
-      - name: Checkout pull request branch
-        run: gh pr checkout ${{ github.event.issue.number }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ steps.pr_data.outputs.sha }}
 
       - name: Reset changeset entries on changeset-release/main branch
         run: |

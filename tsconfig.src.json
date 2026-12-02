@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src/**/*", "config/**/*"],
+  "exclude": [
+    "node_modules",
+    "examples/deno/**/*",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.test-d.ts",
+    "**/*.spec-d.ts"
+  ]
+}

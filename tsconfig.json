@@ -1,27 +1,9 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": true,
     "noEmit": true,
-    "strict": true,
-    "lib": [
-      "DOM",
-      "ESNext"
-    ],
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "exactOptionalPropertyTypes": false
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "**/*.spec.ts",
-    "**/*.test.ts",
-    "**/*.test-d.ts",
-    "**/*.spec-d.ts"
-  ]
+  "include": ["src/**/*", "config/**/*"],
+  "exclude": ["node_modules", "examples/deno/**/*"]
 }

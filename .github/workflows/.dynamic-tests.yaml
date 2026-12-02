@@ -3,139 +3,298 @@ on:
   workflow_call:
     secrets:
       CODECOV_TOKEN:
-        required: true
-        description: The token to upload coverage reports to Codecov
+        required: false
+        description: The token to upload coverage reports to Codecov (fallback if OIDC is not configured)
       CODSPEED_TOKEN:
         required: true
         description: The token to upload benchmarks to CodSpeed
 
 jobs:
-  coverage:
+  typecheck:
+    name: Type tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          skip-rust-setup: 'true'
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-      - name: Coverage
-        run: pnpm test:coverage
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@18283e04ce6e62d37312384ff67231eb8fd56d24 # v5.4.3
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run type tests
+        run: pnpm test:typecheck
 
-  benchmarks:
+  coverage_typescript:
+    name: TypeScript Coverage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          skip-rust-setup: 'true'
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run coverage
+        run: pnpm test:coverage
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@5a1091511ad55cbe89839c7260b706298ca349f7 # v5.5.1
+        with:
+          flags: typescript
+          name: typescript-coverage
+          use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  coverage_rust:
+    name: Rust Coverage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Generate coverage
+        run: cargo llvm-cov --manifest-path=./web-csv-toolbox-wasm/Cargo.toml --lcov --output-path=lcov-rust.info
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@5a1091511ad55cbe89839c7260b706298ca349f7 # v5.5.1
+        with:
+          files: lcov-rust.info
+          flags: rust
+          name: rust-coverage
+          use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  benchmarks_typescript:
+    name: TypeScript Benchmarks
+    runs-on: ubuntu-24.04 # CodSpeed does not support ubuntu-latest (Ubuntu 26.04) yet
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
       - name: Run benchmarks
         uses: CodSpeedHQ/action@0010eb0ca6e89b80c88e8edaaa07cfe5f3e6664d # v3.5.0
         with:
           run: pnpm test:bench
           token: ${{ secrets.CODSPEED_TOKEN }}
 
-  test_nodejs:
+  benchmarks_rust:
+    name: Rust Benchmarks
+    runs-on: ubuntu-24.04 # CodSpeed does not support ubuntu-latest (Ubuntu 26.04) yet
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+      - name: Install cargo-codspeed
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-codspeed
+      - name: Build benchmarks
+        run: cargo codspeed build
+        working-directory: ./web-csv-toolbox-wasm
+      - name: Run benchmarks
+        uses: CodSpeedHQ/action@0010eb0ca6e89b80c88e8edaaa07cfe5f3e6664d # v3.5.0
+        with:
+          run: cargo codspeed run
+          working-directory: ./web-csv-toolbox-wasm
+          token: ${{ secrets.CODSPEED_TOKEN }}
+
+  test_rust:
+    name: Rust Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+      - name: Run tests
+        run: cargo test --manifest-path=./web-csv-toolbox-wasm/Cargo.toml
+
+  test_nodejs:
+    name: Node.js Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         node-version: [20.x, 22.x, 24.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
     steps:
-    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-    - name: Setup
-      uses: ./.github/actions/setup
-      with:
-        node-version: ${{ matrix.node-version }}
-    - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-    - run: pnpm test run
-
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run tests
+        run: pnpm test run
 
   test_deno:
+    name: Deno Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-    - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-    - uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
-      with:
-        deno-version: v1.x
-    - run: |
-        deno eval '
-        import { parse } from "./dist/web-csv-toolbox.js";
-
-        const csv = `name,age
-        Alice,42
-        Bob,69`;
-
-        for await (const record of parse(csv)) {
-          console.log(record);
-        }'
-
-  test_linux_browser:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        browsers:
-          - chrome
-          - firefox
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Download artifacts
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+      - name: Setup Deno
+        uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
         with:
-          skip-rust-setup: 'true'
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-      - run: npm test run -- --browser.name=${{ matrix.browsers }} --browser.headless
+          deno-version: lts
+      - name: Run smoke test
+        run: |
+          deno eval '
+          import { parse } from "./dist/main.web.js";
 
-  # TODO: Consider alternatives to unstable macos browser testing.
-  # test_macos_browser:
-  #   runs-on: macos-latest
-  #   strategy:
-  #     fail-fast: false
-  #     matrix:
-  #       browsers:
-  #         - chrome
-  #         # TODO: Consider alternatives to frequent rate limit restrictions.
-  #         # - firefox
-  #         # NOTE: Headless Safari is currentry not supported
-  #         # https://github.com/vitest-dev/vitest/blob/main/packages/browser/src/node/providers/webdriver.ts#L39-L41
-  #         # - safari
-  #   steps:
-  #     - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-  #     - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
-  #     - name: Setup
-  #       uses: ./.github/actions/setup
-  #       with:
-  #         skip-rust-setup: 'true'
-  #     # - if: matrix.browsers == 'safari'
-  #     #   run: sudo safaridriver --enable
-  #     - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-  #     - run: pnpm test run -- --browser.name=${{ matrix.browsers }} --browser.headless
+          const csv = `name,age
+          Alice,42
+          Bob,69`;
 
+          for await (const record of parse(csv)) {
+            console.log(record);
+          }'
 
-  test_windows_browser:
+  test_browser_linux:
+    name: Browser Tests (Linux)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run browser tests (Chrome, Firefox)
+        # Use the runner image's geckodriver (GECKOWEBDRIVER) instead of
+        # downloading one during the run; see the Windows job.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ] && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            export GECKODRIVER_PATH="$GECKOWEBDRIVER/geckodriver"
+          fi
+          echo "GECKODRIVER_PATH=${GECKODRIVER_PATH:-}"
+          pnpm test:browser
+
+  test_browser_macos:
+    name: Browser Tests (macOS)
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run browser tests (Chrome, Firefox, Safari)
+        # Use the runner image's geckodriver (GECKOWEBDRIVER) instead of
+        # downloading one during the run; see the Windows job.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ] && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            export GECKODRIVER_PATH="$GECKOWEBDRIVER/geckodriver"
+          fi
+          echo "GECKODRIVER_PATH=${GECKODRIVER_PATH:-}"
+          pnpm test:browser
+
+  test_browser_windows:
+    name: Browser Tests (Windows)
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        browsers:
-          - chrome
-          - firefox
-          - edge
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: Setup TypeScript
+        uses: ./.github/actions/setup-typescript
+      - name: Download WASM artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          skip-rust-setup: 'true'
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-      - run: pnpm test run -- --browser.name=${{ matrix.browsers }} --browser.headless
+          name: web-csv-toolbox-wasm
+          path: web-csv-toolbox-wasm/pkg
+      - name: Download dist artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Run browser tests (Chrome, Firefox, Edge)
+        # Use the geckodriver the runner image ships (GECKOWEBDRIVER) instead of
+        # downloading one during the test run, which intermittently failed with
+        # "Failed to download binary (statusCode 618): jwt:expired".
+        shell: pwsh
+        run: |
+          if ($env:GECKOWEBDRIVER) {
+            $gecko = Join-Path $env:GECKOWEBDRIVER "geckodriver.exe"
+            if (Test-Path $gecko) { $env:GECKODRIVER_PATH = $gecko }
+          }
+          Write-Host "GECKODRIVER_PATH=$env:GECKODRIVER_PATH"
+          pnpm test:browser
