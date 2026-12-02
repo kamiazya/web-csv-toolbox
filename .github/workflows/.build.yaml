@@ -4,7 +4,7 @@ on:
     secrets:
       CODECOV_TOKEN:
         required: false
-        description: The token to upload coverage reports to Codecov
+        description: The token to upload coverage reports to Codecov (fallback if OIDC is not configured)
 
 jobs:
   build_wasm:
@@ -30,7 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build_wasm
     permissions:
-      contents: write
+      contents: read
+      id-token: write
     steps:
       - name: Checkout Repo
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -49,6 +50,10 @@ jobs:
         run: pnpm run build:js
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Build Worker Bundles
+        run: pnpm run build:worker-bundle
+      - name: Check Package Exports
+        run: pnpm check:exports
       - name: Check Circular Dependencies
         run: pnpm check:circular
       - name: Type Check

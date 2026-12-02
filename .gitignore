@@ -137,3 +137,10 @@ target
 # Madge dependency graphs
 graph*.svg
 .playwright-mcp/
+
+# Deno lock files and cache
+deno.lock
+**/.deno_cache
+
+# Built example directories (should be in examples/*/dist/, not repo root)
+example-*/

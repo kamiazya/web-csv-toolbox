@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type {
+  CSVRecordAssemblerOptions,
   EngineConfig,
   MainThreadEngineConfig,
   WorkerEngineConfig,
@@ -232,6 +233,106 @@ describe("EngineConfig", () => {
       // Test with worker: undefined - extends MainThreadEngineConfig
       const defaultConfig: EngineConfig = {};
       expectTypeOf(defaultConfig).toExtend<MainThreadEngineConfig>();
+    });
+  });
+});
+
+describe("CSVRecordAssemblerOptions", () => {
+  describe("Type-level constraints for headerless mode", () => {
+    it("Headerless mode (header: []) requires outputFormat: 'array'", () => {
+      const opts1: CSVRecordAssemblerOptions<readonly []> = {
+        header: [],
+        outputFormat: "array",
+      };
+
+      expectTypeOf(opts1.header).toEqualTypeOf<readonly []>();
+      expectTypeOf(opts1.outputFormat).toEqualTypeOf<"array">();
+      expectTypeOf(opts1.columnCountStrategy).toEqualTypeOf<
+        "keep" | undefined
+      >();
+    });
+
+    it("Headerless mode only allows columnCountStrategy: 'keep'", () => {
+      const opts: CSVRecordAssemblerOptions<readonly []> = {
+        header: [],
+        outputFormat: "array",
+        columnCountStrategy: "keep",
+      };
+
+      expectTypeOf(opts.columnCountStrategy).toEqualTypeOf<
+        "keep" | undefined
+      >();
+    });
+
+    it("Array format accepts all columnCountStrategy options", () => {
+      const opts1: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "array",
+        columnCountStrategy: "keep",
+      };
+
+      const opts2: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "array",
+        columnCountStrategy: "sparse",
+      };
+
+      const opts3: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "array",
+        columnCountStrategy: "truncate",
+      };
+
+      expectTypeOf(opts1.columnCountStrategy).toEqualTypeOf<
+        "fill" | "sparse" | "keep" | "strict" | "truncate" | undefined
+      >();
+      expectTypeOf(opts2.columnCountStrategy).toEqualTypeOf<
+        "fill" | "sparse" | "keep" | "strict" | "truncate" | undefined
+      >();
+      expectTypeOf(opts3.columnCountStrategy).toEqualTypeOf<
+        "fill" | "sparse" | "keep" | "strict" | "truncate" | undefined
+      >();
+    });
+
+    it("Object format restricts columnCountStrategy to fill | strict", () => {
+      const opts: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "object",
+        columnCountStrategy: "strict",
+      };
+
+      expectTypeOf(opts.columnCountStrategy).toEqualTypeOf<
+        "fill" | "strict" | undefined
+      >();
+
+      // @ts-expect-error keep is not allowed for object format
+      const _invalidKeep: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "object",
+        columnCountStrategy: "keep",
+      };
+
+      // @ts-expect-error truncate is not allowed for object format
+      const _invalidTruncate: CSVRecordAssemblerOptions<readonly ["a", "b"]> = {
+        header: ["a", "b"] as const,
+        outputFormat: "object",
+        columnCountStrategy: "truncate",
+      };
+    });
+
+    it("Normal mode allows array and object output formats", () => {
+      const opts1 = {
+        header: ["a", "b"] as const,
+        outputFormat: "array" as const,
+      };
+
+      const opts2 = {
+        header: ["a", "b"] as const,
+        outputFormat: "object" as const,
+      };
+
+      expectTypeOf(opts1.outputFormat).toEqualTypeOf<"array">();
+      expectTypeOf(opts2.outputFormat).toEqualTypeOf<"object">();
     });
   });
 });

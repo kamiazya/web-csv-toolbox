@@ -6,6 +6,17 @@ import type {
 } from "@/core/types.ts";
 
 /**
+ * Build-time constant injected by Vite for worker bundle variants
+ * @internal
+ */
+declare const __VARIANT__: "main" | "slim";
+
+const parseStringToArrayWasmPath =
+  typeof __VARIANT__ !== "undefined" && __VARIANT__ === "slim"
+    ? "../../parser/api/string/parseStringToArraySyncWASM.slim.ts"
+    : "../../parser/api/string/parseStringToArraySyncWASM.main.node.ts";
+
+/**
  * Base interface for Worker requests
  * @internal
  */
@@ -39,7 +50,7 @@ export interface ParseBinaryRequest<
   Quotation extends string = DEFAULT_QUOTATION,
 > extends BaseParseRequest {
   type: "parseBinary";
-  data: Uint8Array | ArrayBuffer;
+  data: BufferSource;
   options?: ParseBinaryOptions<Header, Delimiter, Quotation>;
 }
 
@@ -67,7 +78,7 @@ export interface ParseUint8ArrayStreamRequest<
   Delimiter extends string = DEFAULT_DELIMITER,
   Quotation extends string = DEFAULT_QUOTATION,
 > extends BaseParseRequest {
-  type: "parseUint8ArrayStream";
+  type: "parseBinaryStream";
   data?: ReadableStream<Uint8Array>;
   stream?: ReadableStream<Uint8Array>;
   options?: ParseBinaryOptions<Header, Delimiter, Quotation>;
@@ -204,14 +215,14 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             );
           }
           // Process string stream with TransferableStream strategy
-          const { DefaultStringCSVLexer } = await import(
-            "../../parser/models/DefaultStringCSVLexer.ts"
+          const { createStringCSVLexer } = await import(
+            "../../parser/api/model/createStringCSVLexer.ts"
           );
-          const { DefaultCSVRecordAssembler } = await import(
-            "../../parser/models/DefaultCSVRecordAssembler.ts"
+          const { createCSVRecordAssembler } = await import(
+            "../../parser/api/model/createCSVRecordAssembler.ts"
           );
-          const { CSVLexerTransformer } = await import(
-            "../../parser/stream/CSVLexerTransformer.ts"
+          const { StringCSVLexerTransformer } = await import(
+            "../../parser/stream/StringCSVLexerTransformer.ts"
           );
           const { CSVRecordAssemblerTransformer } = await import(
             "../../parser/stream/CSVRecordAssemblerTransformer.ts"
@@ -220,11 +231,11 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             "../../converters/iterators/convertStreamToAsyncIterableIterator.ts"
           );
 
-          const lexer = new DefaultStringCSVLexer(req.options);
-          const assembler = new DefaultCSVRecordAssembler(req.options);
+          const lexer = createStringCSVLexer(req.options);
+          const assembler = createCSVRecordAssembler(req.options);
 
           const resultStream = stream
-            .pipeThrough(new CSVLexerTransformer(lexer))
+            .pipeThrough(new StringCSVLexerTransformer(lexer))
             .pipeThrough(new CSVRecordAssemblerTransformer(assembler));
 
           await streamRecordsToPort(
@@ -234,27 +245,27 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
           return;
         }
 
-        if (type === "parseUint8ArrayStream") {
+        if (type === "parseBinaryStream") {
           // Type guard: ParseUint8ArrayStreamRequest
           const req = request as ParseUint8ArrayStreamRequest;
           // Support both 'stream' and 'data' properties for compatibility
           const stream = req.stream || req.data;
           if (!stream) {
             throw new Error(
-              "parseUint8ArrayStream with resultPort requires 'stream' or 'data' property, but both were undefined. " +
+              "parseBinaryStream with resultPort requires 'stream' or 'data' property, but both were undefined. " +
                 "Available properties: " +
                 Object.keys(req).join(", "),
             );
           }
           // Process binary stream with TransferableStream strategy
-          const { DefaultStringCSVLexer } = await import(
-            "../../parser/models/DefaultStringCSVLexer.ts"
+          const { createStringCSVLexer } = await import(
+            "../../parser/api/model/createStringCSVLexer.ts"
           );
-          const { DefaultCSVRecordAssembler } = await import(
-            "../../parser/models/DefaultCSVRecordAssembler.ts"
+          const { createCSVRecordAssembler } = await import(
+            "../../parser/api/model/createCSVRecordAssembler.ts"
           );
-          const { CSVLexerTransformer } = await import(
-            "../../parser/stream/CSVLexerTransformer.ts"
+          const { StringCSVLexerTransformer } = await import(
+            "../../parser/stream/StringCSVLexerTransformer.ts"
           );
           const { CSVRecordAssemblerTransformer } = await import(
             "../../parser/stream/CSVRecordAssemblerTransformer.ts"
@@ -292,11 +303,11 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             "../../converters/iterators/convertStreamToAsyncIterableIterator.ts"
           );
 
-          const lexer = new DefaultStringCSVLexer(req.options);
-          const assembler = new DefaultCSVRecordAssembler(req.options);
+          const lexer = createStringCSVLexer(req.options);
+          const assembler = createCSVRecordAssembler(req.options);
 
           const resultStream = textStream
-            .pipeThrough(new CSVLexerTransformer(lexer))
+            .pipeThrough(new StringCSVLexerTransformer(lexer))
             .pipeThrough(new CSVRecordAssemblerTransformer(assembler));
 
           await streamRecordsToPort(
@@ -316,7 +327,7 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             // Dynamic import WASM implementation
             try {
               const { parseStringToArraySyncWASM } = await import(
-                "../../parser/api/string/parseStringToArraySyncWASM.ts"
+                /* @vite-ignore */ parseStringToArrayWasmPath
               );
               await streamRecordsToMain(
                 workerContext,
@@ -354,14 +365,14 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
         const req = request as ParseStringStreamRequest;
         if (req.data instanceof ReadableStream) {
           // Stream processing (WASM not supported for streams)
-          const { DefaultStringCSVLexer } = await import(
-            "../../parser/models/DefaultStringCSVLexer.ts"
+          const { createStringCSVLexer } = await import(
+            "../../parser/api/model/createStringCSVLexer.ts"
           );
-          const { DefaultCSVRecordAssembler } = await import(
-            "../../parser/models/DefaultCSVRecordAssembler.ts"
+          const { createCSVRecordAssembler } = await import(
+            "../../parser/api/model/createCSVRecordAssembler.ts"
           );
-          const { CSVLexerTransformer } = await import(
-            "../../parser/stream/CSVLexerTransformer.ts"
+          const { StringCSVLexerTransformer } = await import(
+            "../../parser/stream/StringCSVLexerTransformer.ts"
           );
           const { CSVRecordAssemblerTransformer } = await import(
             "../../parser/stream/CSVRecordAssemblerTransformer.ts"
@@ -370,11 +381,11 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             "../../converters/iterators/convertStreamToAsyncIterableIterator.ts"
           );
 
-          const lexer = new DefaultStringCSVLexer(req.options);
-          const assembler = new DefaultCSVRecordAssembler(req.options);
+          const lexer = createStringCSVLexer(req.options);
+          const assembler = createCSVRecordAssembler(req.options);
 
           const resultStream = req.data
-            .pipeThrough(new CSVLexerTransformer(lexer))
+            .pipeThrough(new StringCSVLexerTransformer(lexer))
             .pipeThrough(new CSVRecordAssemblerTransformer(assembler));
 
           // Convert stream to async iterable and stream records incrementally
@@ -385,19 +396,19 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
           );
           return;
         }
-      } else if (type === "parseUint8ArrayStream") {
+      } else if (type === "parseBinaryStream") {
         // Type guard: ParseUint8ArrayStreamRequest
         const req = request as ParseUint8ArrayStreamRequest;
         if (req.data instanceof ReadableStream) {
           // Binary stream processing
-          const { DefaultStringCSVLexer } = await import(
-            "../../parser/models/DefaultStringCSVLexer.ts"
+          const { createStringCSVLexer } = await import(
+            "../../parser/api/model/createStringCSVLexer.ts"
           );
-          const { DefaultCSVRecordAssembler } = await import(
-            "../../parser/models/DefaultCSVRecordAssembler.ts"
+          const { createCSVRecordAssembler } = await import(
+            "../../parser/api/model/createCSVRecordAssembler.ts"
           );
-          const { CSVLexerTransformer } = await import(
-            "../../parser/stream/CSVLexerTransformer.ts"
+          const { StringCSVLexerTransformer } = await import(
+            "../../parser/stream/StringCSVLexerTransformer.ts"
           );
           const { CSVRecordAssemblerTransformer } = await import(
             "../../parser/stream/CSVRecordAssemblerTransformer.ts"
@@ -435,11 +446,11 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             "../../converters/iterators/convertStreamToAsyncIterableIterator.ts"
           );
 
-          const lexer = new DefaultStringCSVLexer(req.options);
-          const assembler = new DefaultCSVRecordAssembler(req.options);
+          const lexer = createStringCSVLexer(req.options);
+          const assembler = createCSVRecordAssembler(req.options);
 
           const resultStream = textStream
-            .pipeThrough(new CSVLexerTransformer(lexer))
+            .pipeThrough(new StringCSVLexerTransformer(lexer))
             .pipeThrough(new CSVRecordAssemblerTransformer(assembler));
 
           // Convert stream to async iterable and stream records incrementally
@@ -471,7 +482,13 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
             const asBytes =
               req.data instanceof Uint8Array
                 ? req.data
-                : new Uint8Array(req.data);
+                : req.data instanceof ArrayBuffer
+                  ? new Uint8Array(req.data)
+                  : new Uint8Array(
+                      req.data.buffer,
+                      req.data.byteOffset,
+                      req.data.byteLength,
+                    );
             let decoded: string;
             if (decompression) {
               // Check for DecompressionStream support (may not be available in all Worker contexts)
@@ -502,7 +519,7 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
               );
             }
             const { parseStringToArraySyncWASM } = await import(
-              "../../parser/api/string/parseStringToArraySyncWASM.ts"
+              /* @vite-ignore */ parseStringToArrayWasmPath
             );
             await streamRecordsToMain(
               workerContext,

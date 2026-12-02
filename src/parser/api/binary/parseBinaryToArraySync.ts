@@ -1,13 +1,12 @@
 import { convertBinaryToString } from "@/converters/binary/convertBinaryToString.ts";
-import type { DEFAULT_DELIMITER } from "@/core/constants.ts";
-import type { CSVRecord, ParseBinaryOptions } from "@/core/types.ts";
+import type { InferCSVRecord, ParseBinaryOptions } from "@/core/types.ts";
 import { parseStringToArraySync } from "@/parser/api/string/parseStringToArraySync.ts";
 import { commonParseErrorHandling } from "@/utils/error/commonParseErrorHandling.ts";
 
 /**
  * Synchronously parses binary CSV data into an array of records.
  *
- * @param binary - The binary CSV data to parse (Uint8Array or ArrayBuffer).
+ * @param binary - The binary CSV data to parse (BufferSource: Uint8Array, ArrayBuffer, or other TypedArray).
  * @param options - Parsing options including charset, maxBinarySize, etc.
  * @returns An array of CSV records.
  * @throws {RangeError} If the binary size exceeds maxBinarySize limit.
@@ -15,7 +14,7 @@ import { commonParseErrorHandling } from "@/utils/error/commonParseErrorHandling
  *
  * @remarks
  * **WARNING**: This function loads the entire binary data into memory synchronously.
- * For large files (>100MB), consider using streaming alternatives like `parseStream()` or `parseUint8ArrayStream()`
+ * For large files (>100MB), consider using streaming alternatives like `parseStream()` or `parseBinaryStream()`
  * to avoid memory exhaustion and blocking the event loop.
  *
  * The default maxBinarySize is 100MB. You can increase it via options, but this may lead to
@@ -30,18 +29,10 @@ import { commonParseErrorHandling } from "@/utils/error/commonParseErrorHandling
  */
 export function parseBinaryToArraySync<
   Header extends ReadonlyArray<string>,
-  Delimiter extends string = DEFAULT_DELIMITER,
-  Quotation extends string = '"',
->(
-  binary: Uint8Array | ArrayBuffer,
-  options: ParseBinaryOptions<
-    Header,
-    Delimiter,
-    Quotation
-  > = {} as ParseBinaryOptions<Header, Delimiter, Quotation>,
-): CSVRecord<Header>[] {
+  Options extends ParseBinaryOptions<Header> = ParseBinaryOptions<Header>,
+>(binary: BufferSource, options?: Options): InferCSVRecord<Header, Options>[] {
   try {
-    const csv = convertBinaryToString(binary, options);
+    const csv = convertBinaryToString(binary, options ?? {});
     return parseStringToArraySync(csv, options);
   } catch (error) {
     commonParseErrorHandling(error);

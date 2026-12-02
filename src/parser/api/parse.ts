@@ -5,12 +5,13 @@ import type {
   CSVData,
   CSVRecord,
   CSVString,
+  InferCSVRecord,
   ParseBinaryOptions,
   ParseOptions,
   PickCSVHeader,
 } from "@/core/types.ts";
 import { parseBinary } from "@/parser/api/binary/parseBinary.ts";
-import { parseUint8ArrayStream } from "@/parser/api/binary/parseUint8ArrayStream.ts";
+import { parseBinaryStream } from "@/parser/api/binary/parseBinaryStream.ts";
 import { parseBlob } from "@/parser/api/file/parseBlob.ts";
 import { parseRequest } from "@/parser/api/network/parseRequest.ts";
 import { parseResponse } from "@/parser/api/network/parseResponse.ts";
@@ -33,7 +34,7 @@ import { parseStringStream } from "@/parser/api/string/parseStringStream.ts";
  * @category High-level API
  *
  * @remarks
- * {@link parseString}, {@link parseBinary}, {@link parseUint8ArrayStream},
+ * {@link parseString}, {@link parseBinary}, {@link parseBinaryStream},
  * {@link parseStringStream}, {@link parseResponse}, {@link parseRequest}, and {@link parseBlob} are used internally.
  *
  * If you known the type of the CSV, it performs better to use them directly.
@@ -43,7 +44,7 @@ import { parseStringStream } from "@/parser/api/string/parseStringStream.ts";
  * | {@link !String}                              | {@link parseString}           | {@link ParseOptions}       |
  * | {@link !ReadableStream}<{@link !String}>     | {@link parseStringStream}     | {@link ParseOptions}       |
  * | {@link !Uint8Array} \| {@link !ArrayBuffer}  | {@link parseBinary}           | {@link ParseBinaryOptions} |
- * | {@link !ReadableStream}<{@link !Uint8Array}> | {@link parseUint8ArrayStream} | {@link ParseBinaryOptions} |
+ * | {@link !ReadableStream}<{@link !Uint8Array}> | {@link parseBinaryStream} | {@link ParseBinaryOptions} |
  * | {@link !Response}                            | {@link parseResponse}         | {@link ParseBinaryOptions} |
  * | {@link !Request}                             | {@link parseRequest}          | {@link ParseBinaryOptions} |
  * | {@link !Blob} \| {@link !File}               | {@link parseBlob}             | {@link ParseBinaryOptions} |
@@ -134,14 +135,10 @@ import { parseStringStream } from "@/parser/api/string/parseStringStream.ts";
  */
 export function parse<const CSVSource extends CSVString>(
   csv: CSVSource,
-): AsyncIterableIterator<CSVRecord<PickCSVHeader<CSVSource>>>;
+): AsyncIterableIterator<CSVRecord<PickCSVHeader<CSVSource>, "object">>;
 export function parse<const Header extends ReadonlyArray<string>>(
   csv: CSVString,
-): AsyncIterableIterator<CSVRecord<Header>>;
-export function parse<const Header extends ReadonlyArray<string>>(
-  csv: CSVString,
-  options: ParseOptions<Header>,
-): AsyncIterableIterator<CSVRecord<Header>>;
+): AsyncIterableIterator<CSVRecord<Header, "object">>;
 export function parse<
   const CSVSource extends CSVString,
   const Delimiter extends string = DEFAULT_DELIMITER,
@@ -151,10 +148,22 @@ export function parse<
     Delimiter,
     Quotation
   >,
+  const Options extends ParseOptions<
+    Header,
+    Delimiter,
+    Quotation
+  > = ParseOptions<Header, Delimiter, Quotation>,
 >(
   csv: CSVSource,
-  options: ParseOptions<Header, Delimiter, Quotation>,
-): AsyncIterableIterator<CSVRecord<Header>>;
+  options: Options,
+): AsyncIterableIterator<InferCSVRecord<Header, Options>>;
+export function parse<
+  const Header extends ReadonlyArray<string>,
+  const Options extends ParseOptions<Header> = ParseOptions<Header>,
+>(
+  csv: CSVString,
+  options: Options,
+): AsyncIterableIterator<InferCSVRecord<Header, Options>>;
 /**
  * Parse CSV binary to records.
  *
@@ -191,17 +200,23 @@ export function parse<
  * }
  * ```
  */
-export function parse<const Header extends ReadonlyArray<string>>(
+export function parse<
+  const Header extends ReadonlyArray<string>,
+  const Options extends ParseBinaryOptions<Header> = ParseBinaryOptions<Header>,
+>(
   csv: CSVBinary,
-  options?: ParseBinaryOptions<Header>,
-): AsyncIterableIterator<CSVRecord<Header>>;
-export async function* parse<const Header extends ReadonlyArray<string>>(
+  options?: Options,
+): AsyncIterableIterator<InferCSVRecord<Header, Options>>;
+export async function* parse<
+  const Header extends ReadonlyArray<string>,
+  const Options extends ParseBinaryOptions<Header> = ParseBinaryOptions<Header>,
+>(
   csv: CSVData,
-  options?: ParseBinaryOptions<Header>,
-): AsyncIterableIterator<CSVRecord<Header>> {
+  options?: Options,
+): AsyncIterableIterator<InferCSVRecord<Header, Options>> {
   if (typeof csv === "string") {
     yield* parseString(csv, options);
-  } else if (csv instanceof Uint8Array || csv instanceof ArrayBuffer) {
+  } else if (csv instanceof ArrayBuffer || ArrayBuffer.isView(csv)) {
     yield* parseBinary(csv, options);
   } else if (csv instanceof ReadableStream) {
     const [branch1, branch2] = csv.tee();
@@ -211,10 +226,7 @@ export async function* parse<const Header extends ReadonlyArray<string>>(
     if (typeof firstChunk === "string") {
       yield* parseStringStream(branch2 as ReadableStream<string>, options);
     } else if (firstChunk instanceof Uint8Array) {
-      yield* parseUint8ArrayStream(
-        branch2 as ReadableStream<Uint8Array>,
-        options,
-      );
+      yield* parseBinaryStream(branch2 as ReadableStream<Uint8Array>, options);
     }
   } else if (csv instanceof Response) {
     yield* parseResponse(csv, options);
@@ -254,10 +266,13 @@ export declare namespace parse {
    * // [ { name: 'Alice', age: '42' }, { name: 'Bob', age: '69' } ]
    * ```
    */
-  export function toArray<Header extends ReadonlyArray<string>>(
+  export function toArray<
+    Header extends ReadonlyArray<string>,
+    Options extends ParseOptions<Header> = ParseOptions<Header>,
+  >(
     csv: CSVString,
-    options?: ParseOptions<Header>,
-  ): Promise<CSVRecord<Header>[]>;
+    options?: Options,
+  ): Promise<InferCSVRecord<Header, Options>[]>;
   /**
    * Parse CSV binary to array of records,
    * ideal for smaller data sets.
@@ -282,10 +297,13 @@ export declare namespace parse {
    * console.log(records);
    * ```
    */
-  export function toArray<Header extends ReadonlyArray<string>>(
+  export function toArray<
+    Header extends ReadonlyArray<string>,
+    Options extends ParseBinaryOptions<Header> = ParseBinaryOptions<Header>,
+  >(
     csv: CSVBinary,
-    options?: ParseBinaryOptions<Header>,
-  ): Promise<CSVRecord<Header>[]>;
+    options?: Options,
+  ): Promise<InferCSVRecord<Header, Options>[]>;
 }
 
 Object.defineProperties(parse, {

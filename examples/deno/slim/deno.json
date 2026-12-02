@@ -1,0 +1,10 @@
+{
+  "$schema": "https://deno.land/x/deno/cli/schemas/config-file.v1.json",
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "start": "deno run --allow-read index.ts"
+  },
+  "imports": {
+    "web-csv-toolbox/slim": "../../../dist/node/slim.node.js"
+  }
+}

@@ -7,7 +7,7 @@ group: How-to Guides
 
 This guide helps you select the appropriate API for your CSV parsing needs in web-csv-toolbox.
 
-> **Note for Bundler Users**: When using Worker-based engines (e.g., `EnginePresets.worker()`), you must specify the `workerURL` option with bundlers. See [How to Use with Bundlers](./use-with-bundlers.md).
+> **Note for Bundler Users**: When using Worker-based engines (e.g., `EnginePresets.responsive()`), you must specify the `workerURL` option with bundlers. See [How to Use with Bundlers](./using-with-bundlers.md).
 
 ## Quick Decision Tree
 
@@ -27,7 +27,7 @@ What type of input do you have?
 │  └─ Use parseBinary() ✅
 │
 ├─ ReadableStream<Uint8Array> (binary stream)
-│  └─ Use parseUint8ArrayStream() ✅
+│  └─ Use parseBinaryStream() ✅
 │
 ├─ Response (fetch result)
 │  └─ Use parseResponse() ✅
@@ -71,11 +71,14 @@ What type of input do you have?
 - Performance-critical code
 - When input type is known at compile time
 
-**APIs:**
+#### Input-Based Parsing Functions
+
+For most production use cases, choose the appropriate function based on your input type:
+
 - `parseString()` - Parse CSV string
 - `parseStringStream()` - Parse text stream
 - `parseBinary()` - Parse binary data (Uint8Array/ArrayBuffer)
-- `parseUint8ArrayStream()` - Parse binary stream
+- `parseBinaryStream()` - Parse binary stream
 - `parseResponse()` - Parse HTTP Response
 - `parseRequest()` - Parse HTTP Request (server-side)
 - `parseBlob()` - Parse Blob or File
@@ -84,25 +87,232 @@ What type of input do you have?
 **Trade-off:**
 - Optimal performance vs. need to know input type
 
+#### Parser Factory Functions
+
+For creating stateful parsers with streaming support:
+
+**String Parsing:**
+- **`createStringCSVParser(options?)`** - Factory for format-specific string parsers
+  - Returns `FlexibleStringObjectCSVParser` (default) or `FlexibleStringArrayCSVParser`
+  - Accepts `CSVProcessingOptions` only (no `engine` option)
+
+**Binary Parsing:**
+- **`createBinaryCSVParser(options?)`** - Factory for format-specific binary parsers
+  - Returns `FlexibleBinaryObjectCSVParser` (default) or `FlexibleBinaryArrayCSVParser`
+  - Accepts `BinaryCSVProcessingOptions` only (no `engine` option)
+
+**When to use:**
+- Need stateful parsing with `{ stream: true }` option
+- Working with binary data (charset encoding, BOM handling)
+- Want to call `.parse()` method multiple times on chunks
+
+---
+
+#### Stream Pipeline Factory Functions
+
+For fine control over stream pipelines or custom processing between stages:
+
+**Parser Streams** - Complete string/binary → records pipeline:
+- **`createStringCSVParserStream(options?)`** - Factory for string parsing TransformStream
+- **`createBinaryCSVParserStream(options?)`** - Factory for binary parsing TransformStream
+
+**Transformer Factory Functions** - For inserting custom processing between stages:
+- **`createStringCSVLexerTransformer(options?)`** - Factory for string → tokens TransformStream
+- **`createCSVRecordAssemblerTransformer(options?)`** - Factory for tokens → records TransformStream
+
+**Lexer/Assembler Factory Functions** - For creating lexer and assembler model instances:
+- **`createStringCSVLexer(options?)`** - Factory for string CSV lexer
+- **`createCSVRecordAssembler(options?)`** - Factory for record assembler
+
+**When to use factory functions:**
+- Need fine control over stream pipelines
+- Want to insert custom processing between lexing and assembly stages
+- Building custom CSV processing pipelines with TransformStream
+
+**Example:**
+```typescript
+import {
+  createStringCSVLexerTransformer,
+  createCSVRecordAssemblerTransformer
+} from 'web-csv-toolbox';
+
+// Custom token filtering between stages
+csvStream
+  .pipeThrough(createStringCSVLexerTransformer({ delimiter: '\t' }))
+  .pipeThrough(customTokenFilter)
+  .pipeThrough(createCSVRecordAssemblerTransformer({ header: ['name', 'age'] }))
+  .pipeTo(yourProcessor);
+```
+
 ---
 
 ### Low-Level APIs
 
+**Note**: Low-level APIs are intended for niche requirements such as custom CSV dialects, syntax highlighting, or specialized validation. These APIs may have more frequent changes compared to Mid-level APIs. For most production use cases, prefer Mid-level APIs.
+
+#### Parser Classes (Direct Instantiation)
+
 **When to use:**
-- Custom parsing pipelines
-- Special transformations
-- Building higher-level abstractions
+- Need custom parser implementation
+- Want direct control over parser instance lifecycle
+- Building custom TransformStream pipelines with custom parsers
 
 **APIs:**
-- `CSVLexer` / `CSVLexerTransformer` - Tokenization
-- `CSVRecordAssembler` / `CSVRecordAssemblerTransformer` - Record assembly
+
+**String Parsing:**
+- `FlexibleStringObjectCSVParser` - Always outputs object records
+- `FlexibleStringArrayCSVParser` - Always outputs array records
+- `StringCSVParserStream` - TransformStream for string parsing (use with custom parser)
+
+**Binary Parsing:**
+- `FlexibleBinaryObjectCSVParser` - Always outputs object records
+- `FlexibleBinaryArrayCSVParser` - Always outputs array records
+- `BinaryCSVParserStream` - TransformStream for binary parsing (use with custom parser)
+
+---
+
+#### Lexer + Assembler Classes (Maximum Control)
+
+**When to use:**
+- Need access to raw tokens for custom processing
+- Implementing non-standard CSV dialects
+- Building syntax highlighters or editors
+- Debugging parsing issues at token level
+- Performance profiling individual stages
+
+**APIs:**
+- **Lexer Classes**: `FlexibleStringCSVLexer`, `StringCSVLexerTransformer` - Tokenization
+- **Assembler Classes**: `FlexibleCSVObjectRecordAssembler`, `FlexibleCSVArrayRecordAssembler`, `CSVRecordAssemblerTransformer` - Record assembly
+- **Types**: `StringCSVLexer`, `CSVObjectRecordAssembler`, `CSVArrayRecordAssembler`, `Token` - For custom implementations
+
+**Example:**
+```typescript
+import {
+  StringCSVLexerTransformer,
+  CSVRecordAssemblerTransformer,
+  type StringCSVLexer,
+  type CSVObjectRecordAssembler,
+  type Token
+} from 'web-csv-toolbox';
+
+// Custom lexer for non-standard CSV dialect
+class MyCustomLexer implements StringCSVLexer {
+  lex(chunk?: string, options?: { stream?: boolean }): IterableIterator<Token> {
+    // Custom lexing logic - return an iterator (can use internal generator)
+    return this.#tokens();
+  }
+  *#tokens(): Generator<Token> {
+    // Actual token generation logic
+  }
+}
+
+// Custom assembler for specialized record formats
+class MyCustomAssembler implements CSVObjectRecordAssembler<readonly string[]> {
+  *assemble(
+    input?: Token | Iterable<Token>,
+    options?: { stream?: boolean }
+  ): IterableIterator<Record<string, string>> {
+    // Custom assembly logic
+  }
+}
+
+const customLexer = new MyCustomLexer();
+const customAssembler = new MyCustomAssembler();
+csvStream
+  .pipeThrough(new StringCSVLexerTransformer(customLexer))
+  .pipeThrough(new CSVRecordAssemblerTransformer(customAssembler))
+  .pipeTo(yourProcessor);
+```
 
 **Trade-off:**
-- Maximum flexibility vs. complexity
+- Maximum flexibility vs. complexity and potential API instability
 
 ---
 
 ## Detailed API Comparison
+
+### Quick Reference Comparison Tables
+
+#### parse() vs Specialized APIs
+
+| Feature | `parse()` | Specialized APIs (`parseString()`, `parseBlob()`, etc.) |
+|---------|----------|----------------------------------------------------------|
+| **Input types** | All (auto-detect) | Single type |
+| **Performance** | Good | Better (no type detection) |
+| **Type safety** | Lower | Higher |
+| **Use case** | Learning, prototyping | Production |
+| **Type detection overhead** | Yes (small) | No |
+
+**Recommendation:** Use specialized APIs (`parseString`, `parseBlob`, etc.) in production for better performance and type safety.
+
+---
+
+#### parseBlob() vs parse()
+
+| Feature | `parseBlob()` | `parse()` |
+|---------|--------------|-----------|
+| **Input type** | `Blob` only | Any (auto-detect) |
+| **Charset detection** | Automatic from `type` | Automatic (when Blob) |
+| **Type detection** | None | Yes (slight overhead) |
+| **Performance** | Optimal | Slightly slower |
+| **Use case** | Production (file inputs) | Learning, prototyping |
+
+**Recommendation:** Use `parseBlob()` in production when working with file inputs or drag-and-drop.
+
+---
+
+#### parseBlob() vs parseBinary()
+
+| Feature | `parseBlob()` | `parseBinary()` |
+|---------|--------------|-----------------|
+| **Input type** | `Blob` | `Uint8Array` / `ArrayBuffer` |
+| **Charset detection** | Automatic from `type` | Manual specification required |
+| **Use case** | File inputs, drag-and-drop | In-memory binary data |
+| **Typical scenario** | User file uploads | Downloaded/generated binary data |
+
+**Recommendation:** Use `parseBlob()` for file inputs. Use `parseBinary()` when working with binary data that's already in memory.
+
+---
+
+#### Streaming vs toArray()
+
+| Feature | Streaming (default) | `toArray()` |
+|---------|---------------------|-------------|
+| **Memory usage** | O(1) - constant per record | O(n) - proportional to file size |
+| **Processing** | Record-by-record | All records at once |
+| **Best for** | Large files (>10MB) | Small files (<10MB) |
+| **Use case** | Memory-efficient processing | Need all data upfront |
+
+**Recommendation:** Always use streaming for large files to minimize memory usage. Use `toArray()` only when you need all records in memory at once.
+
+```typescript
+// Streaming (memory-efficient)
+for await (const record of parseString(csv)) {
+  await processRecord(record);
+}
+
+// toArray() (loads all into memory)
+const records = await toArray(parseString(csv));
+console.log(`Total: ${records.length} records`);
+```
+
+---
+
+#### Main Thread vs Worker Execution
+
+| Approach | UI Blocking | Communication Overhead | Stability | Best For |
+|----------|-------------|------------------------|-----------|----------|
+| **Main thread** | ✅ Yes | ❌ None | ⭐ Most Stable | Server-side, blocking acceptable |
+| **Worker** | ❌ No | ⚠️ Yes (data transfer) | ✅ Stable | Browser, non-blocking required |
+| **WASM (main)** | ✅ Yes | ❌ None | ✅ Stable | Server-side, UTF-8 only |
+| **Worker + WASM** | ❌ No | ⚠️ Yes (data transfer) | ✅ Stable | Browser, non-blocking, UTF-8 only |
+
+**Recommendation:**
+- **Browser applications:** Use Worker-based execution (`EnginePresets.responsive()`) for non-blocking UI
+- **Server-side:** Use main thread or WASM for optimal performance
+- **Performance-critical:** Benchmark your specific use case to determine the best approach
+
+---
 
 ### parse() - High-Level Universal API
 
@@ -248,19 +458,19 @@ for await (const record of parseBinary(data, {
 
 ---
 
-### parseUint8ArrayStream() - Binary Stream Parser
+### parseBinaryStream() - Binary Stream Parser
 
 **Input:** `ReadableStream<Uint8Array>`
 
 **Use Cases:**
 ```typescript
-import { parseUint8ArrayStream } from 'web-csv-toolbox';
+import { parseBinaryStream } from 'web-csv-toolbox';
 
 // ✅ Perfect for: Large binary streams
 const response = await fetch('large-data.csv.gz');
 const binaryStream = response.body;
 
-for await (const record of parseUint8ArrayStream(binaryStream, {
+for await (const record of parseBinaryStream(binaryStream, {
   charset: 'utf-8',
   decompression: 'gzip'
 })) {
@@ -269,7 +479,7 @@ for await (const record of parseUint8ArrayStream(binaryStream, {
 
 // ✅ Good for: Compressed streaming data
 const stream = getCompressedCSVStream();
-for await (const record of parseUint8ArrayStream(stream, {
+for await (const record of parseBinaryStream(stream, {
   decompression: 'gzip'
 })) {
   console.log(record);
@@ -551,7 +761,7 @@ async function processLargeFile(filePath: string) {
   const webStream = Readable.toWeb(nodeStream) as ReadableStream<string>;
 
   for await (const record of parseStringStream(webStream, {
-    engine: EnginePresets.balanced
+    engine: EnginePresets.balanced(),
   })) {
     await processRecord(record);
   }
@@ -661,7 +871,7 @@ export default {
 | `parseString()` | O(n) - proportional to string size | Small to medium strings |
 | `parseStringStream()` | O(1) - constant per record | Large streams |
 | `parseBinary()` | O(n) - proportional to buffer size | Small to medium binary data |
-| `parseUint8ArrayStream()` | O(1) - constant per record | Large binary streams |
+| `parseBinaryStream()` | O(1) - constant per record | Large binary streams |
 | `parseResponse()` | O(1) - streaming by default | HTTP responses |
 
 ---
@@ -670,15 +880,22 @@ export default {
 
 **Main Thread:**
 ```typescript
-// No worker overhead - best for small files (<1MB)
+// Blocks main thread during parsing
 for await (const record of parseString(csv)) {
   console.log(record);
 }
 ```
 
+**Characteristics:**
+- ✅ No worker communication overhead
+- ❌ Blocks main thread during parsing
+- **Use case:** Server-side parsing, scenarios where blocking is acceptable
+
+---
+
 **Worker Thread:**
 ```typescript
-// Non-blocking UI - best for large files (>1MB)
+// Non-blocking UI
 for await (const record of parseString(csv, {
   engine: { worker: true }
 })) {
@@ -686,9 +903,17 @@ for await (const record of parseString(csv, {
 }
 ```
 
+**Characteristics:**
+- ✅ Non-blocking UI
+- ⚠️ Worker communication adds overhead (data transfer between threads)
+- **Performance trade-off:** Execution time may increase due to communication cost, but UI remains responsive
+- **Use case:** Browser applications, scenarios requiring UI responsiveness
+
+---
+
 **WASM:**
 ```typescript
-// Improved performance - best for UTF-8 large files (>10MB)
+// Compiled WASM code
 await loadWASM();
 for await (const record of parseString(csv, {
   engine: { wasm: true }
@@ -697,32 +922,58 @@ for await (const record of parseString(csv, {
 }
 ```
 
+**Characteristics:**
+- ✅ Uses compiled WASM code
+- ✅ No worker communication overhead
+- ❌ Blocks main thread during parsing
+- **Limitations:** UTF-8 only, double-quote only
+- **Use case:** Server-side parsing with UTF-8 CSV files
+
+---
+
 **Worker + WASM:**
 ```typescript
-// Maximum performance - best for very large UTF-8 files
+// Non-blocking execution with compiled WASM code
 await loadWASM();
 for await (const record of parseString(csv, {
-  engine: EnginePresets.fastest
+  engine: EnginePresets.responsiveFast()
 })) {
   console.log(record);
 }
 ```
 
+**Characteristics:**
+- ✅ Non-blocking UI
+- ✅ Uses compiled WASM code
+- ⚠️ Worker communication adds overhead (data transfer between threads)
+- **Performance trade-off:** Execution time may increase due to communication cost, but UI remains responsive
+- **Limitations:** UTF-8 only, double-quote only
+- **Use case:** Browser applications requiring non-blocking parsing of UTF-8 CSV files
+
+**Note:** This preset prioritizes UI responsiveness over raw execution speed. For fastest execution time, use `EnginePresets.fast()` on the main thread (blocks UI).
+
+**Performance Note:**
+Actual performance depends on many factors including CSV structure, file size, runtime environment, and system capabilities. Benchmark your specific use case to determine the best approach. See [CodSpeed benchmarks](https://codspeed.io/kamiazya/web-csv-toolbox) for measured performance across different scenarios.
+
 ---
 
 ## API Selection Matrix
 
-| Input Type | Small (<1MB) | Medium (1-10MB) | Large (>10MB) | Encoding | API |
-|------------|--------------|-----------------|---------------|----------|-----|
-| `string` | Main thread | Worker | Worker + WASM | UTF-8 | `parseString()` |
-| `string` | Main thread | Worker | Worker | Any | `parseString()` |
-| `ReadableStream<string>` | Main thread | Worker + stream | Worker + stream | UTF-8 | `parseStringStream()` |
-| `Uint8Array` | Main thread | Worker | Worker + WASM | UTF-8 | `parseBinary()` |
-| `Uint8Array` | Main thread | Worker | Worker | Any | `parseBinary()` |
-| `ReadableStream<Uint8Array>` | Main thread | Main thread | Main thread | Any | `parseUint8ArrayStream()` |
+| Input Type | Server-side | Browser (blocking OK) | Browser (non-blocking) | Encoding | API |
+|------------|-------------|----------------------|------------------------|----------|-----|
+| `string` | Main thread | Main thread | Worker | UTF-8 | `parseString()` |
+| `string` | Main thread + WASM | Main thread | Worker | UTF-8 | `parseString()` |
+| `string` | Main thread | Main thread | Worker | Any | `parseString()` |
+| `ReadableStream<string>` | Main thread | Main thread | Worker + stream | UTF-8 | `parseStringStream()` |
+| `Uint8Array` | Main thread | Main thread | Worker | UTF-8 | `parseBinary()` |
+| `Uint8Array` | Main thread + WASM | Main thread | Worker | UTF-8 | `parseBinary()` |
+| `Uint8Array` | Main thread | Main thread | Worker | Any | `parseBinary()` |
+| `ReadableStream<Uint8Array>` | Main thread | Main thread | Main thread | Any | `parseBinaryStream()` |
 | `Response` | Auto | Auto | Auto | Auto | `parseResponse()` |
 | `Request` | Auto | Auto | Auto | Auto | `parseRequest()` |
 | `Blob` / `File` | Main thread | Main thread | Main thread | Auto | `parseBlob()` / `parseFile()` |
+
+**Note:** Choose execution strategy based on your requirements (blocking vs non-blocking) rather than file size alone. Benchmark your specific use case to determine the best approach.
 
 ---
 
@@ -914,12 +1165,12 @@ for await (const record of parseResponse(response)) {
 
 ## Related Documentation
 
-- **[parse() API Reference](../reference/api/parse.md)** - High-level universal API
-- **[parseString() API Reference](../reference/api/parseString.md)** - String parser
-- **[parseResponse() API Reference](../reference/api/parseResponse.md)** - Response parser
-- **[parseRequest() API Reference](../reference/api/parseRequest.md)** - Request parser (server-side)
-- **[parseBlob() API Reference](../reference/api/parseBlob.md)** - Blob/File parser
-- **[parseFile() API Reference](../reference/api/parseFile.md)** - File parser with automatic error source
+- **[parse() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parse.html)** - High-level universal API
+- **[parseString() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parseString.html)** - String parser
+- **[parseResponse() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parseResponse.html)** - Response parser
+- **[parseRequest() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parseRequest.html)** - Request parser (server-side)
+- **[parseBlob() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parseBlob.html)** - Blob/File parser
+- **[parseFile() API Reference](https://kamiazya.github.io/web-csv-toolbox/functions/parseFile.html)** - File parser with automatic error source
 - **[Execution Strategies](../explanation/execution-strategies.md)** - Understanding execution modes
 - **[Working with Workers](../tutorials/working-with-workers.md)** - Worker threads guide
 
@@ -935,9 +1186,9 @@ for await (const record of parseResponse(response)) {
 4. **HTTP requests (server):** Use `parseRequest()` for server-side request handling
 5. **File uploads:** Use `parseFile()` for automatic error tracking, or `parseBlob()` for generic Blob support
 6. **Edge environments:** Use `parseBlob()` with manual `source` option (Cloudflare Workers compatibility)
-7. **Large files:** Use streaming APIs (`parseStringStream()`, `parseUint8ArrayStream()`)
-8. **Performance-critical:** Use `EnginePresets.fastest()` with WASM + Worker
-9. **Non-UTF-8:** Use `parseBinary()` or `parseUint8ArrayStream()` with `charset` option
+7. **Large files:** Use streaming APIs (`parseStringStream()`, `parseBinaryStream()`)
+8. **Non-blocking parsing:** Use Worker-based execution (e.g., `{ engine: { worker: true } }` or `EnginePresets.responsive()`) for UI responsiveness in browser applications
+9. **Non-UTF-8:** Use `parseBinary()` or `parseBinaryStream()` with `charset` option
 10. **Error tracking:** Always specify `source` option or use `parseFile()` for automatic tracking
 
-**Remember:** The best API depends on your specific use case. Consider input type, file size, encoding, and performance requirements when choosing.
+**Remember:** The best API depends on your specific use case. Consider input type, encoding, execution environment (server vs browser), and blocking vs non-blocking requirements when choosing. Benchmark your actual data to make informed decisions.
