@@ -28,7 +28,7 @@ catalogs:
     # Benchmarking
     tinybench: ^6.2.5
     tsx: ^4.7.1
-    '@codspeed/tinybench-plugin': ^5.7.1
+    '@codspeed/tinybench-plugin': ^6.1.1
 
     # Code Coverage & Analysis
     '@codecov/vite-plugin': ^2.0.1
