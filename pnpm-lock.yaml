@@ -51,9 +51,6 @@ catalogs:
     vitest:
       specifier: 4.1.12
       version: 4.1.12
-    webpack:
-      specifier: ^5.97.1
-      version: 5.102.1
     webpack-cli:
       specifier: ^6.0.1
       version: 6.0.1
@@ -85,7 +82,7 @@ importers:
         version: 2.29.8(@types/node@24.10.1)
       '@codecov/vite-plugin':
         specifier: ^2.0.1
-        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       '@rollup/plugin-terser':
         specifier: ^0.4.4
         version: 0.4.4(rollup@4.68.9)
@@ -97,7 +94,7 @@ importers:
         version: 24.10.1
       '@vitest/browser-webdriverio':
         specifier: ^4.1.12
-        version: 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)
+        version: 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)
       '@vitest/coverage-istanbul':
         specifier: 4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -118,7 +115,7 @@ importers:
         version: 8.0.0(typescript@5.9.3)
       terser:
         specifier: ^5.42.0
-        version: 5.44.1
+        version: 5.51.3
       typedoc:
         specifier: ^0.28.14
         version: 0.28.14(typescript@5.9.3)
@@ -130,13 +127,13 @@ importers:
         version: 5.9.3
       vite:
         specifier: 'catalog:'
-        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)
       vite-plugin-dts:
         specifier: ^4.5.4
-        version: 4.5.4(@types/node@24.10.1)(rollup@4.68.9)(typescript@5.9.3)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 4.5.4(@types/node@24.10.1)(rollup@4.68.9)(typescript@5.9.3)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       wasm-pack:
         specifier: ^0.13.1
         version: 0.13.1
@@ -182,7 +179,7 @@ importers:
         version: 4.20.6
       vitest:
         specifier: 'catalog:'
-        version: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
 
   examples/node-main:
     dependencies:
@@ -210,13 +207,13 @@ importers:
     devDependencies:
       '@codecov/vite-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 2.0.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
       vite:
         specifier: 'catalog:'
-        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
 
   examples/vite-bundle-slim:
     dependencies:
@@ -226,13 +223,13 @@ importers:
     devDependencies:
       '@codecov/vite-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 2.0.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
       vite:
         specifier: 'catalog:'
-        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
 
   examples/vite-bundle-worker-main:
     dependencies:
@@ -242,13 +239,13 @@ importers:
     devDependencies:
       '@codecov/vite-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 2.0.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.56.1
       vite:
         specifier: 'catalog:'
-        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
 
   examples/vite-bundle-worker-slim:
     dependencies:
@@ -258,13 +255,13 @@ importers:
     devDependencies:
       '@codecov/vite-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+        version: 2.0.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.56.1
       vite:
         specifier: 'catalog:'
-        version: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
 
   examples/webpack-bundle-worker-main:
     dependencies:
@@ -274,31 +271,31 @@ importers:
     devDependencies:
       '@codecov/webpack-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(webpack@5.102.1)
+        version: 2.0.1(webpack@5.104.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.56.1
       html-webpack-plugin:
         specifier: 'catalog:'
-        version: 5.6.4(webpack@5.102.1)
+        version: 5.6.4(webpack@5.104.1)
       serve:
         specifier: 'catalog:'
         version: 14.2.8
       ts-loader:
         specifier: 'catalog:'
-        version: 9.5.4(typescript@5.9.3)(webpack@5.102.1)
+        version: 9.5.4(typescript@5.9.3)(webpack@5.104.1)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
       webpack:
         specifier: 'catalog:'
-        version: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+        version: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
       webpack-cli:
         specifier: 'catalog:'
-        version: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+        version: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
       webpack-dev-server:
         specifier: 'catalog:'
-        version: 5.2.7(webpack-cli@6.0.1)(webpack@5.102.1)
+        version: 5.2.7(webpack-cli@6.0.1)(webpack@5.104.1)
 
   examples/webpack-bundle-worker-slim:
     dependencies:
@@ -308,31 +305,31 @@ importers:
     devDependencies:
       '@codecov/webpack-plugin':
         specifier: 'catalog:'
-        version: 2.0.1(webpack@5.102.1)
+        version: 2.0.1(webpack@5.104.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.56.1
       html-webpack-plugin:
         specifier: 'catalog:'
-        version: 5.6.4(webpack@5.102.1)
+        version: 5.6.4(webpack@5.104.1)
       serve:
         specifier: 'catalog:'
         version: 14.2.8
       ts-loader:
         specifier: 'catalog:'
-        version: 9.5.4(typescript@5.9.3)(webpack@5.102.1)
+        version: 9.5.4(typescript@5.9.3)(webpack@5.104.1)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
       webpack:
         specifier: 'catalog:'
-        version: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+        version: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
       webpack-cli:
         specifier: 'catalog:'
-        version: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+        version: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
       webpack-dev-server:
         specifier: 'catalog:'
-        version: 5.2.7(webpack-cli@6.0.1)(webpack@5.102.1)
+        version: 5.2.7(webpack-cli@6.0.1)(webpack@5.104.1)
 
 packages:
 
@@ -1438,6 +1435,9 @@ packages:
   '@types/node@24.10.1':
     resolution: {integrity: sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ==}
 
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+
   '@types/qs@6.14.0':
     resolution: {integrity: sha512-eOunJqu0K1923aExK6y8p6fsihYEn/BYuQ4g0CxAAgFc4b/ZLN4CrsRZ55srTdqoiLzU2B2evC+apEIxprEzkQ==}
 
@@ -1723,6 +1723,11 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
+  acorn@8.19.0:
+    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
   agent-base@6.0.2:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
     engines: {node: '>= 6.0.0'}
@@ -1921,8 +1926,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.40:
-    resolution: {integrity: sha512-WJhaQ3kW5+5BpOduI64ewvykhCyK/IHHG5jCIzivmW2nkYPRowUjs0DbBXY4CAr1LLrN7QEzZGL9727aXH9sJA==}
+  baseline-browser-mapping@2.11.41:
+    resolution: {integrity: sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -2440,8 +2445,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  electron-to-chromium@1.5.495:
-    resolution: {integrity: sha512-dZcmtNbDI5oeT9uP9Z+D7h/H5C1mvBewDTLgZgo9WgyPmqOXSt2cmoCK99evPygUOn9lyXZ4w0Eb8APrkBjqBA==}
+  electron-to-chromium@1.5.496:
+    resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -2465,6 +2470,10 @@ packages:
 
   enhanced-resolve@5.18.3:
     resolution: {integrity: sha512-d4lC8xfavMeBjzGr2vECC3fsGXziXZQyJxD868h2M/mBI3PwAuODxAkLkq5HYuvrPYcUtiLzsTo8U3PgX3Ocww==}
+    engines: {node: '>=10.13.0'}
+
+  enhanced-resolve@5.27.1:
+    resolution: {integrity: sha512-QnT3ioXm47iCbUZ4yz+I04XStINU9hslvd0XuifFqp9VjkEP3tOAhmhfbRCn4W5uFlpP76XqzFh4eQ8wRGRWMQ==}
     engines: {node: '>=10.13.0'}
 
   enquirer@2.4.1:
@@ -2494,9 +2503,6 @@ packages:
   es-errors@1.3.0:
     resolution: {integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==}
     engines: {node: '>= 0.4'}
-
-  es-module-lexer@1.7.0:
-    resolution: {integrity: sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA==}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -3199,8 +3205,8 @@ packages:
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
 
-  loader-runner@4.3.1:
-    resolution: {integrity: sha512-IWqP2SCPhyVFTBtRcgMHdzlf9ul25NwaFx4wCEH/KjAXuuHY4yNjvPXsBokp8jCB936PyWRaPKUNh8NvylLp2Q==}
+  loader-runner@4.3.2:
+    resolution: {integrity: sha512-DFEqQ3ihfS9blba08cLfYf1NRAIEm+dDjic073DRDc3/JspI/8wYmtDsHwd3+4hwvdxSK7PGaElfTmm0awWJ4w==}
     engines: {node: '>=6.11.5'}
 
   local-pkg@1.1.2:
@@ -3337,9 +3343,9 @@ packages:
     resolution: {integrity: sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==}
     engines: {node: '>= 0.6'}
 
-  mime-types@3.0.1:
-    resolution: {integrity: sha512-xRc4oEhT6eaBpU1XF7AjpOFD+xQmXNB5OVKwp4tqCuBpHLS/ZbBDrc07mYTDqVMg6PfxUjjNp85O6Cd2Z/5HWA==}
-    engines: {node: '>= 0.6'}
+  mime-types@3.0.2:
+    resolution: {integrity: sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==}
+    engines: {node: '>=18'}
 
   mime@1.6.0:
     resolution: {integrity: sha512-x0Vn8spI+wuJ1O6S7gnbaQg8Pxh4NNHb7KSINmEWKiPE4RKOplvijn+NkmYmmRgP68mc70j2EbeTFRsrswaQeg==}
@@ -3490,8 +3496,8 @@ packages:
     resolution: {integrity: sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==}
     hasBin: true
 
-  node-releases@2.0.66:
-    resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
+  node-releases@2.0.67:
+    resolution: {integrity: sha512-qgSZT38oj+YV4qyFmdPQEGRFQRP1l8a0wccOECrcrdGl9KldZlCXrEz7uOviThiOWR1KyqiQYeLrf7M9xRi1bg==}
     engines: {node: '>=18'}
 
   node-source-walk@7.0.1:
@@ -3973,6 +3979,16 @@ packages:
     resolution: {integrity: sha512-eflK8wEtyOE6+hsaRVPxvUKYCpRgzLqDTb8krvAsRIwOGlHoSgYLgBXoubGgLd2fT41/OUYdb48v4k4WWHQurA==}
     engines: {node: '>= 10.13.0'}
 
+  schema-utils@4.8.5:
+    resolution: {integrity: sha512-K1RRP7aTUAY2lGXNzPwjMK6AMMzbETdpF3pTPMEnH/RrpmPx6K1X47/gSebrV+1I9pRcgpwZwqpYBlyZAsliiw==}
+    engines: {node: '>= 10.13.0'}
+    hasBin: true
+    peerDependencies:
+      webpack: ^5.0.0
+    peerDependenciesMeta:
+      webpack:
+        optional: true
+
   select-hose@2.0.0:
     resolution: {integrity: sha512-mEugaLK+YfkijB4fx0e6kImuJdCIt2LxCRcbEYPqRGCs4F2ogyfZU5IAZRdjCP8JPq2AtdNoC/Dux63d9Kiryg==}
 
@@ -4226,6 +4242,10 @@ packages:
     resolution: {integrity: sha512-g9ljZiwki/LfxmQADO3dEY1CbpmXT5Hm2fJ+QaGKwSXUylMybePR7/67YW7jOrrvjEgL1Fmz5kzyAjWVWLlucg==}
     engines: {node: '>=6'}
 
+  tapable@2.3.4:
+    resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
+    engines: {node: '>=6'}
+
   tar-fs@3.1.1:
     resolution: {integrity: sha512-LZA0oaPOc2fVo82Txf3gw+AkEd38szODlptMYejQUhndHMLQ9M059uXR+AfS7DNo0NpINvSqDsvyaCrBVkptWg==}
 
@@ -4288,8 +4308,13 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.44.1:
-    resolution: {integrity: sha512-t/R3R/n0MSwnnazuPpPNVO60LX0SKL45pyl9YlvxIdkH0Of7D5qM2EVe+yASRIlY5pZ73nclYJfNANGWPwFDZw==}
+  terser@5.51.3:
+    resolution: {integrity: sha512-j5jPZZ6Sz0Eg2unusKhdRzUhUlHXJ3Bw2AkIXyJ6AqajWwihUlZOdJS+KSnZzmtVk6mFGdm3hHg0+M2sgyEz5Q==}
+    engines: {node: '>=10'}
+    hasBin: true
+
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -4434,6 +4459,9 @@ packages:
 
   undici-types@7.16.0:
     resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
+
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@6.29.1:
     resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
@@ -4606,8 +4634,8 @@ packages:
     resolution: {integrity: sha512-P9exD4YkjpDbw68xUhF3MDm/CC/3eTmmthyG5bHJ56kalxOTewOunxTke4SyF8MTXV6jUtNjXggPgrGmMtczGg==}
     hasBin: true
 
-  watchpack@2.4.4:
-    resolution: {integrity: sha512-c5EGNOiyxxV5qmTtAB7rbiXxi1ooX1pQKMLX/MIabJjRA0SJBQOjKF+KSVfHkr9U1cADPon0mRiVe/riyaiDUA==}
+  watchpack@2.6.4:
+    resolution: {integrity: sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==}
     engines: {node: '>=10.13.0'}
 
   wbuf@1.7.3:
@@ -4676,15 +4704,15 @@ packages:
     resolution: {integrity: sha512-hXXvrjtx2PLYx4qruKl+kyRSLc52V+cCvMxRjmKwoA+CBbbF5GfIBtR6kCvl0fYGqTUPKB+1ktVmTHqMOzgCBg==}
     engines: {node: '>=18.0.0'}
 
-  webpack-sources@3.3.3:
-    resolution: {integrity: sha512-yd1RBzSGanHkitROoPFd6qsrxt+oFhg/129YzheDGqeustzX0vTZJZsSsQjVQC4yzBQ56K55XU8gaNCtIzOnTg==}
+  webpack-sources@3.7.1:
+    resolution: {integrity: sha512-mcxs7A2LsEdwsNqQburqS4QHPR2Ca3NGplUakn6J5GPQvnVZ4oD4IM4FJcT3f8AVN2e2EsjuIVxKj4rorHvyuQ==}
     engines: {node: '>=10.13.0'}
 
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
-  webpack@5.102.1:
-    resolution: {integrity: sha512-7h/weGm9d/ywQ6qzJ+Xy+r9n/3qgp/thalBbpOi5i223dPXKi04IBtqPN9nTd+jBc7QKfvDbaBnFipYp4sJAUQ==}
+  webpack@5.104.1:
+    resolution: {integrity: sha512-Qphch25abbMNtekmEGJmeRUhLDbe+QfiWTiqpKYkpCOWY64v9eyl+KRRLmqOFA2AvKPpc9DC6+u2n76tQLBoaA==}
     engines: {node: '>=10.13.0'}
     hasBin: true
     peerDependencies:
@@ -5161,17 +5189,23 @@ snapshots:
       unplugin: 1.16.1
       zod: 3.25.76
 
-  '@codecov/vite-plugin@2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))':
+  '@codecov/vite-plugin@2.0.1(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))':
     dependencies:
       '@codecov/bundler-plugin-core': 2.0.1
       unplugin: 1.16.1
-      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)
 
-  '@codecov/webpack-plugin@2.0.1(webpack@5.102.1)':
+  '@codecov/vite-plugin@2.0.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))':
     dependencies:
       '@codecov/bundler-plugin-core': 2.0.1
       unplugin: 1.16.1
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
+
+  '@codecov/webpack-plugin@2.0.1(webpack@5.104.1)':
+    dependencies:
+      '@codecov/bundler-plugin-core': 2.0.1
+      unplugin: 1.16.1
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
 
   '@codspeed/core@3.1.1':
     dependencies:
@@ -5704,7 +5738,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.0.3
       smob: 1.5.0
-      terser: 5.44.1
+      terser: 5.51.3
     optionalDependencies:
       rollup: 4.68.9
 
@@ -5902,7 +5936,7 @@ snapshots:
   '@types/eslint-scope@3.7.7':
     dependencies:
       '@types/eslint': 9.6.1
-      '@types/estree': 1.0.8
+      '@types/estree': 1.0.11
 
   '@types/eslint@9.6.1':
     dependencies:
@@ -5952,6 +5986,10 @@ snapshots:
   '@types/node@24.10.1':
     dependencies:
       undici-types: 7.16.0
+
+  '@types/node@26.6.11':
+    dependencies:
+      undici-types: 8.9.0
 
   '@types/qs@6.14.0': {}
 
@@ -6033,10 +6071,10 @@ snapshots:
       '@typescript-eslint/types': 8.46.3
       eslint-visitor-keys: 4.2.1
 
-  '@vitest/browser-webdriverio@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)':
+  '@vitest/browser-webdriverio@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)':
     dependencies:
-      '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)
-      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       webdriverio: 9.33.1
     transitivePeerDependencies:
       - bufferutil
@@ -6044,22 +6082,52 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/browser@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)':
+  '@vitest/browser-webdriverio@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)':
+    dependencies:
+      '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
+      webdriverio: 9.33.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
+  '@vitest/browser@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       '@vitest/utils': 4.1.12
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
+
+  '@vitest/browser@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)':
+    dependencies:
+      '@blazediff/core': 1.9.1
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
+      '@vitest/utils': 4.1.12
+      magic-string: 0.30.21
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
 
   '@vitest/coverage-istanbul@4.1.12(vitest@4.1.12)':
     dependencies:
@@ -6073,7 +6141,7 @@ snapshots:
       magicast: 0.5.5
       obug: 2.2.1
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
     transitivePeerDependencies:
       - supports-color
 
@@ -6089,9 +6157,9 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      vitest: 4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
     optionalDependencies:
-      '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)
+      '@vitest/browser': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -6102,13 +6170,21 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))':
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)
+
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))':
+    dependencies:
+      '@vitest/spy': 4.1.12
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6340,22 +6416,22 @@ snapshots:
       '@webassemblyjs/ast': 1.14.1
       '@xtuc/long': 4.2.2
 
-  '@webpack-cli/configtest@3.0.1(webpack-cli@6.0.1)(webpack@5.102.1)':
+  '@webpack-cli/configtest@3.0.1(webpack-cli@6.0.1)(webpack@5.104.1)':
     dependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
-      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
 
-  '@webpack-cli/info@3.0.1(webpack-cli@6.0.1)(webpack@5.102.1)':
+  '@webpack-cli/info@3.0.1(webpack-cli@6.0.1)(webpack@5.104.1)':
     dependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
-      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
 
-  '@webpack-cli/serve@3.0.1(webpack-cli@6.0.1)(webpack-dev-server@5.2.7)(webpack@5.102.1)':
+  '@webpack-cli/serve@3.0.1(webpack-cli@6.0.1)(webpack-dev-server@5.2.7)(webpack@5.104.1)':
     dependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
-      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
     optionalDependencies:
-      webpack-dev-server: 5.2.7(webpack-cli@6.0.1)(webpack@5.102.1)
+      webpack-dev-server: 5.2.7(webpack-cli@6.0.1)(webpack@5.104.1)
 
   '@xtuc/ieee754@1.2.0': {}
 
@@ -6374,11 +6450,13 @@ snapshots:
       mime-types: 2.1.35
       negotiator: 0.6.3
 
-  acorn-import-phases@1.0.4(acorn@8.15.0):
+  acorn-import-phases@1.0.4(acorn@8.19.0):
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.19.0
 
   acorn@8.15.0: {}
+
+  acorn@8.19.0: {}
 
   agent-base@6.0.2:
     dependencies:
@@ -6403,6 +6481,11 @@ snapshots:
   ajv-keywords@5.1.0(ajv@8.13.0):
     dependencies:
       ajv: 8.13.0
+      fast-deep-equal: 3.1.3
+
+  ajv-keywords@5.1.0(ajv@8.20.0):
+    dependencies:
+      ajv: 8.20.0
       fast-deep-equal: 3.1.3
 
   ajv@8.13.0:
@@ -6571,7 +6654,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.40: {}
+  baseline-browser-mapping@2.11.41: {}
 
   basic-ftp@5.3.1: {}
 
@@ -6655,10 +6738,10 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.40
+      baseline-browser-mapping: 2.11.41
       caniuse-lite: 1.0.30001829
-      electron-to-chromium: 1.5.495
-      node-releases: 2.0.66
+      electron-to-chromium: 1.5.496
+      node-releases: 2.0.67
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
   buffer-crc32@0.2.13: {}
@@ -7106,7 +7189,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electron-to-chromium@1.5.495: {}
+  electron-to-chromium@1.5.496: {}
 
   emoji-regex@8.0.0: {}
 
@@ -7127,8 +7210,13 @@ snapshots:
 
   enhanced-resolve@5.18.3:
     dependencies:
-      graceful-fs: 4.2.11
-      tapable: 2.3.0
+      graceful-fs: 4.2.12
+      tapable: 2.3.4
+
+  enhanced-resolve@5.27.1:
+    dependencies:
+      graceful-fs: 4.2.12
+      tapable: 2.3.4
 
   enquirer@2.4.1:
     dependencies:
@@ -7146,8 +7234,6 @@ snapshots:
   es-define-property@1.0.1: {}
 
   es-errors@1.3.0: {}
-
-  es-module-lexer@1.7.0: {}
 
   es-module-lexer@2.3.2: {}
 
@@ -7370,7 +7456,7 @@ snapshots:
     dependencies:
       app-module-path: 2.2.0
       commander: 12.1.0
-      enhanced-resolve: 5.18.3
+      enhanced-resolve: 5.27.1
       module-definition: 6.0.1
       module-lookup-amd: 9.0.5
       resolve: 1.22.11
@@ -7439,13 +7525,13 @@ snapshots:
 
   fs-extra@7.0.1:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       jsonfile: 4.0.0
       universalify: 0.1.2
 
   fs-extra@8.1.0:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       jsonfile: 4.0.0
       universalify: 0.1.2
 
@@ -7617,9 +7703,9 @@ snapshots:
       he: 1.2.0
       param-case: 3.0.4
       relateurl: 0.2.7
-      terser: 5.44.1
+      terser: 5.51.4
 
-  html-webpack-plugin@5.6.4(webpack@5.102.1):
+  html-webpack-plugin@5.6.4(webpack@5.104.1):
     dependencies:
       '@types/html-minifier-terser': 6.1.0
       html-minifier-terser: 6.1.0
@@ -7627,7 +7713,7 @@ snapshots:
       pretty-error: 4.0.0
       tapable: 2.3.0
     optionalDependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
 
   htmlfy@0.8.1: {}
 
@@ -7852,7 +7938,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 24.10.1
+      '@types/node': 26.6.11
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -7885,7 +7971,7 @@ snapshots:
 
   jsonfile@4.0.0:
     optionalDependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
 
   jsonfile@6.2.1:
     dependencies:
@@ -7921,7 +8007,7 @@ snapshots:
     dependencies:
       uc.micro: 2.1.0
 
-  loader-runner@4.3.1: {}
+  loader-runner@4.3.2: {}
 
   local-pkg@1.1.2:
     dependencies:
@@ -8060,7 +8146,7 @@ snapshots:
     dependencies:
       mime-db: 1.52.0
 
-  mime-types@3.0.1:
+  mime-types@3.0.2:
     dependencies:
       mime-db: 1.54.0
 
@@ -8118,7 +8204,7 @@ snapshots:
 
   mlly@1.8.0:
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.19.0
       pathe: 2.0.3
       pkg-types: 1.3.1
       ufo: 1.6.1
@@ -8181,7 +8267,7 @@ snapshots:
 
   node-gyp-build@4.8.4: {}
 
-  node-releases@2.0.66: {}
+  node-releases@2.0.67: {}
 
   node-source-walk@7.0.1:
     dependencies:
@@ -8523,7 +8609,7 @@ snapshots:
 
   read-yaml-file@1.1.0:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       js-yaml: 3.15.2
       pify: 4.0.1
       strip-bom: 3.0.0
@@ -8693,7 +8779,7 @@ snapshots:
   sass-lookup@6.1.0:
     dependencies:
       commander: 12.1.0
-      enhanced-resolve: 5.18.3
+      enhanced-resolve: 5.27.1
 
   schema-utils@4.3.3:
     dependencies:
@@ -8701,6 +8787,15 @@ snapshots:
       ajv: 8.13.0
       ajv-formats: 2.1.1(ajv@8.13.0)
       ajv-keywords: 5.1.0(ajv@8.13.0)
+
+  schema-utils@4.8.5(webpack@5.104.1):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
 
   select-hose@2.0.0: {}
 
@@ -8995,6 +9090,8 @@ snapshots:
 
   tapable@2.3.0: {}
 
+  tapable@2.3.4: {}
+
   tar-fs@3.1.1:
     dependencies:
       pump: 3.0.3
@@ -9035,20 +9132,27 @@ snapshots:
 
   term-size@2.2.1: {}
 
-  terser-webpack-plugin@5.6.1(postcss@8.5.34)(webpack@5.102.1):
+  terser-webpack-plugin@5.6.1(postcss@8.5.34)(webpack@5.104.1):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.3.3
-      terser: 5.44.1
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      schema-utils: 4.8.5(webpack@5.104.1)
+      terser: 5.51.4
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
     optionalDependencies:
       postcss: 8.5.34
 
-  terser@5.44.1:
+  terser@5.51.3:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.15.0
+      acorn: 8.19.0
+      commander: 2.20.3
+      source-map-support: 0.5.21
+
+  terser@5.51.4:
+    dependencies:
+      '@jridgewell/source-map': 0.3.11
+      acorn: 8.19.0
       commander: 2.20.3
       source-map-support: 0.5.21
 
@@ -9102,7 +9206,7 @@ snapshots:
       '@ts-graphviz/common': 2.1.5
       '@ts-graphviz/core': 2.0.7
 
-  ts-loader@9.5.4(typescript@5.9.3)(webpack@5.102.1):
+  ts-loader@9.5.4(typescript@5.9.3)(webpack@5.104.1):
     dependencies:
       chalk: 4.1.2
       enhanced-resolve: 5.18.3
@@ -9110,7 +9214,7 @@ snapshots:
       semver: 7.7.3
       source-map: 0.7.6
       typescript: 5.9.3
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
 
   tsconfig-paths@4.2.0:
     dependencies:
@@ -9171,6 +9275,8 @@ snapshots:
 
   undici-types@7.16.0: {}
 
+  undici-types@8.9.0: {}
+
   undici@6.29.1: {}
 
   undici@7.30.2: {}
@@ -9217,7 +9323,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-dts@4.5.4(@types/node@24.10.1)(rollup@4.68.9)(typescript@5.9.3)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)):
+  vite-plugin-dts@4.5.4(@types/node@24.10.1)(rollup@4.68.9)(typescript@5.9.3)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)):
     dependencies:
       '@microsoft/api-extractor': 7.60.2(@types/node@24.10.1)
       '@rollup/pluginutils': 5.3.0(rollup@4.68.9)
@@ -9230,13 +9336,13 @@ snapshots:
       magic-string: 0.30.21
       typescript: 5.9.3
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - '@types/node'
       - rollup
       - supports-color
 
-  vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1):
+  vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -9248,14 +9354,46 @@ snapshots:
       '@types/node': 24.10.1
       fsevents: 2.3.3
       jiti: 2.6.1
-      terser: 5.44.1
+      terser: 5.51.3
       tsx: 4.20.6
       yaml: 2.8.1
 
-  vitest@4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)):
+  vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1):
+    dependencies:
+      esbuild: 0.28.2
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.34
+      rollup: 4.68.9
+      tinyglobby: 0.2.15
+    optionalDependencies:
+      '@types/node': 24.10.1
+      fsevents: 2.3.3
+      jiti: 2.6.1
+      terser: 5.51.4
+      tsx: 4.20.6
+      yaml: 2.8.1
+
+  vite@7.3.8(@types/node@26.6.11)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1):
+    dependencies:
+      esbuild: 0.28.2
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.34
+      rollup: 4.68.9
+      tinyglobby: 0.2.15
+    optionalDependencies:
+      '@types/node': 26.6.11
+      fsevents: 2.3.3
+      jiti: 2.6.1
+      terser: 5.51.4
+      tsx: 4.20.6
+      yaml: 2.8.1
+
+  vitest@4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -9272,11 +9410,41 @@ snapshots:
       tinyexec: 1.4.0
       tinyglobby: 0.2.15
       tinyrainbow: 3.2.0
-      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.10.1
-      '@vitest/browser-webdriverio': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.44.1)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)
+      '@vitest/browser-webdriverio': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.3)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)
+      '@vitest/coverage-istanbul': 4.1.12(vitest@4.1.12)
+      '@vitest/coverage-v8': 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
+    transitivePeerDependencies:
+      - msw
+
+  vitest@4.1.12(@types/node@24.10.1)(@vitest/browser-webdriverio@4.1.12)(@vitest/coverage-istanbul@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)):
+    dependencies:
+      '@vitest/expect': 4.1.12
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))
+      '@vitest/pretty-format': 4.1.12
+      '@vitest/runner': 4.1.12
+      '@vitest/snapshot': 4.1.12
+      '@vitest/spy': 4.1.12
+      '@vitest/utils': 4.1.12
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      obug: 2.2.1
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 2.9.0
+      tinyexec: 1.4.0
+      tinyglobby: 0.2.15
+      tinyrainbow: 3.2.0
+      vite: 7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@types/node': 24.10.1
+      '@vitest/browser-webdriverio': 4.1.12(vite@7.3.8(@types/node@24.10.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.20.6)(yaml@2.8.1))(vitest@4.1.12)(webdriverio@9.33.1)
       '@vitest/coverage-istanbul': 4.1.12(vitest@4.1.12)
       '@vitest/coverage-v8': 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
     transitivePeerDependencies:
@@ -9300,10 +9468,9 @@ snapshots:
     transitivePeerDependencies:
       - debug
 
-  watchpack@2.4.4:
+  watchpack@2.6.4:
     dependencies:
-      glob-to-regexp: 0.4.1
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
 
   wbuf@1.7.3:
     dependencies:
@@ -9373,12 +9540,12 @@ snapshots:
 
   webidl-conversions@3.0.1: {}
 
-  webpack-cli@6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1):
+  webpack-cli@6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1):
     dependencies:
       '@discoveryjs/json-ext': 0.6.3
-      '@webpack-cli/configtest': 3.0.1(webpack-cli@6.0.1)(webpack@5.102.1)
-      '@webpack-cli/info': 3.0.1(webpack-cli@6.0.1)(webpack@5.102.1)
-      '@webpack-cli/serve': 3.0.1(webpack-cli@6.0.1)(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      '@webpack-cli/configtest': 3.0.1(webpack-cli@6.0.1)(webpack@5.104.1)
+      '@webpack-cli/info': 3.0.1(webpack-cli@6.0.1)(webpack@5.104.1)
+      '@webpack-cli/serve': 3.0.1(webpack-cli@6.0.1)(webpack-dev-server@5.2.7)(webpack@5.104.1)
       colorette: 2.0.20
       commander: 12.1.0
       cross-spawn: 7.1.2
@@ -9387,23 +9554,23 @@ snapshots:
       import-local: 3.2.0
       interpret: 3.1.1
       rechoir: 0.8.0
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
       webpack-merge: 6.0.1
     optionalDependencies:
-      webpack-dev-server: 5.2.7(webpack-cli@6.0.1)(webpack@5.102.1)
+      webpack-dev-server: 5.2.7(webpack-cli@6.0.1)(webpack@5.104.1)
 
-  webpack-dev-middleware@7.4.6(webpack@5.102.1):
+  webpack-dev-middleware@7.4.6(webpack@5.104.1):
     dependencies:
       colorette: 2.0.20
       memfs: 4.51.0
-      mime-types: 3.0.1
+      mime-types: 3.0.2
       on-finished: 2.4.1
       range-parser: 1.2.1
       schema-utils: 4.3.3
     optionalDependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
 
-  webpack-dev-server@5.2.7(webpack-cli@6.0.1)(webpack@5.102.1):
+  webpack-dev-server@5.2.7(webpack-cli@6.0.1)(webpack@5.104.1):
     dependencies:
       '@types/bonjour': 3.5.13
       '@types/connect-history-api-fallback': 1.5.4
@@ -9431,11 +9598,11 @@ snapshots:
       serve-index: 1.9.1
       sockjs: 0.3.24
       spdy: 4.0.2
-      webpack-dev-middleware: 7.4.6(webpack@5.102.1)
+      webpack-dev-middleware: 7.4.6(webpack@5.104.1)
       ws: 8.23.1
     optionalDependencies:
-      webpack: 5.102.1(postcss@8.5.34)(webpack-cli@6.0.1)
-      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      webpack: 5.104.1(postcss@8.5.34)(webpack-cli@6.0.1)
+      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
     transitivePeerDependencies:
       - bufferutil
       - debug
@@ -9448,39 +9615,39 @@ snapshots:
       flat: 5.0.2
       wildcard: 2.0.1
 
-  webpack-sources@3.3.3: {}
+  webpack-sources@3.7.1: {}
 
   webpack-virtual-modules@0.6.2: {}
 
-  webpack@5.102.1(postcss@8.5.34)(webpack-cli@6.0.1):
+  webpack@5.104.1(postcss@8.5.34)(webpack-cli@6.0.1):
     dependencies:
       '@types/eslint-scope': 3.7.7
-      '@types/estree': 1.0.8
+      '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
       '@webassemblyjs/ast': 1.14.1
       '@webassemblyjs/wasm-edit': 1.14.1
       '@webassemblyjs/wasm-parser': 1.14.1
-      acorn: 8.15.0
-      acorn-import-phases: 1.0.4(acorn@8.15.0)
+      acorn: 8.19.0
+      acorn-import-phases: 1.0.4(acorn@8.19.0)
       browserslist: 4.29.6
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.18.3
-      es-module-lexer: 1.7.0
+      enhanced-resolve: 5.27.1
+      es-module-lexer: 2.3.2
       eslint-scope: 5.1.1
       events: 3.3.0
       glob-to-regexp: 0.4.1
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       json-parse-even-better-errors: 2.3.1
-      loader-runner: 4.3.1
+      loader-runner: 4.3.2
       mime-types: 2.1.35
       neo-async: 2.6.2
-      schema-utils: 4.3.3
-      tapable: 2.3.0
-      terser-webpack-plugin: 5.6.1(postcss@8.5.34)(webpack@5.102.1)
-      watchpack: 2.4.4
-      webpack-sources: 3.3.3
+      schema-utils: 4.8.5(webpack@5.104.1)
+      tapable: 2.3.4
+      terser-webpack-plugin: 5.6.1(postcss@8.5.34)(webpack@5.104.1)
+      watchpack: 2.6.4
+      webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.102.1)
+      webpack-cli: 6.0.1(webpack-dev-server@5.2.7)(webpack@5.104.1)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@swc/core'
