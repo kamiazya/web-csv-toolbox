@@ -226,6 +226,8 @@ console.log();
 
 let bench = withCodSpeed(new Bench({
   iterations: 50,
+  // tinybench 6 records a failing task instead of throwing; keep failures fatal.
+  throws: true,
 }))
   .add('parseString.toArraySync(50 rows)', () => {
     parseString.toArraySync(stringCSV);
