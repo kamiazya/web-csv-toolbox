@@ -1,24 +1,52 @@
 {
   "name": "web-csv-toolbox",
-  "version": "0.13.0",
+  "version": "0.15.1",
   "description": "A CSV Toolbox utilizing Web Standard APIs.",
   "type": "module",
-  "module": "dist/web-csv-toolbox.js",
-  "types": "dist/web-csv-toolbox.d.ts",
-  "packageManager": "pnpm@9.3.0",
+  "module": "dist/main.web.js",
+  "types": "dist/main.web.d.ts",
+  "packageManager": "pnpm@9.15.3",
   "engines": {
     "node": ">=20.0.0"
   },
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/web-csv-toolbox.d.ts",
-      "default": "./dist/web-csv-toolbox.js"
+      "types": "./dist/main.web.d.ts",
+      "bundler": "./dist/main.web.js",
+      "deno": "./dist/node/main.node.js",
+      "node": "./dist/node/main.node.js",
+      "browser": "./dist/main.web.js",
+      "default": "./dist/main.web.js"
+    },
+    "./slim": {
+      "types": "./dist/slim.web.d.ts",
+      "bundler": "./dist/slim.web.js",
+      "deno": "./dist/node/slim.node.js",
+      "node": "./dist/node/slim.node.js",
+      "browser": "./dist/slim.web.js",
+      "default": "./dist/slim.web.js"
     },
     "./worker": {
+      "import": {
+        "types": "./dist/worker.web.d.ts",
+        "bundler": "./dist/worker.web.bundle.js",
+        "deno": "./dist/node/worker.node.bundle.js",
+        "node": "./dist/node/worker.node.bundle.js",
+        "browser": "./dist/worker.web.bundle.js",
+        "default": "./dist/worker.web.bundle.js"
+      },
+      "bundler": {
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.web.js"
+      },
+      "deno": {
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.node.js"
+      },
       "node": {
         "types": "./dist/worker.node.d.ts",
-        "default": "./dist/worker.node.js"
+        "default": "./dist/node/worker.node.js"
       },
       "browser": {
         "types": "./dist/worker.web.d.ts",
@@ -29,75 +57,92 @@
         "default": "./dist/worker.web.js"
       }
     },
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
+    "./worker/slim": {
+      "import": {
+        "types": "./dist/worker.web.d.ts",
+        "bundler": "./dist/worker.slim.web.bundle.js",
+        "deno": "./dist/node/worker.slim.node.bundle.js",
+        "node": "./dist/node/worker.slim.node.bundle.js",
+        "browser": "./dist/worker.slim.web.bundle.js",
+        "default": "./dist/worker.slim.web.bundle.js"
+      },
+      "bundler": {
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
+      },
+      "deno": {
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
+      },
+      "node": {
+        "types": "./dist/worker.node.d.ts",
+        "default": "./dist/node/worker.slim.node.bundle.js"
+      },
+      "browser": {
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
+      },
+      "default": {
+        "types": "./dist/worker.web.d.ts",
+        "default": "./dist/worker.slim.web.bundle.js"
+      }
     },
-    "./common/*": {
-      "types": "./dist/common/*.d.ts",
-      "default": "./dist/common/*.js"
-    },
-    "./utils/*": {
-      "types": "./dist/utils/*.d.ts",
-      "default": "./dist/utils/*.js"
-    },
-    "./web_csv_toolbox_wasm_bg.wasm": "./dist/web_csv_toolbox_wasm_bg.wasm",
+    "./csv.wasm": "./dist/csv.wasm",
     "./package.json": "./package.json"
   },
   "imports": {
-    "#execution/worker/createWorker.js": {
-      "types": "./dist/execution/worker/helpers/createWorker.d.ts",
-      "node": "./dist/execution/worker/helpers/createWorker.node.js",
-      "browser": "./dist/execution/worker/helpers/createWorker.web.js",
-      "default": "./dist/execution/worker/helpers/createWorker.web.js"
+    "#/csv.wasm": {
+      "types": "./dist/_virtual/web_csv_toolbox_wasm_bg.wasm.d.ts",
+      "bundler": "./dist/_virtual/web_csv_toolbox_wasm_bg.web.wasm.js",
+      "deno": "./dist/node/_virtual/web_csv_toolbox_wasm_bg.deno.wasm.js",
+      "browser": "./dist/_virtual/web_csv_toolbox_wasm_bg.web.wasm.js",
+      "node": "./dist/node/_virtual/web_csv_toolbox_wasm_bg.node.wasm.js",
+      "default": "./dist/_virtual/web_csv_toolbox_wasm_bg.web.wasm.js"
     },
-    "#getOptionsFromResponse.constants.js": {
-      "types": "./dist/getOptionsFromResponse.constants.d.ts",
-      "node": "./dist/getOptionsFromResponse.constants.node.js",
-      "browser": "./dist/getOptionsFromResponse.constants.web.js",
-      "default": "./dist/getOptionsFromResponse.constants.web.js"
+    "#/wasm/loaders/loadWASM.js": {
+      "types": "./dist/wasm/loaders/loadWASM.d.ts",
+      "bundler": "./dist/wasm/loaders/loadWASM.web.js",
+      "deno": "./dist/node/wasm/loaders/loadWASM.node.js",
+      "node": "./dist/node/wasm/loaders/loadWASM.node.js",
+      "browser": "./dist/wasm/loaders/loadWASM.web.js",
+      "default": "./dist/wasm/loaders/loadWASM.web.js"
     },
-    "#getCharsetValidation.constants.js": {
-      "types": "./dist/getCharsetValidation.constants.d.ts",
-      "node": "./dist/getCharsetValidation.constants.node.js",
-      "browser": "./dist/getCharsetValidation.constants.web.js",
-      "default": "./dist/getCharsetValidation.constants.web.js"
+    "#/wasm/loaders/loadWASMSync.js": {
+      "types": "./dist/wasm/loaders/loadWASMSync.d.ts",
+      "bundler": "./dist/wasm/loaders/loadWASMSync.web.js",
+      "deno": "./dist/node/wasm/loaders/loadWASMSync.node.js",
+      "node": "./dist/node/wasm/loaders/loadWASMSync.node.js",
+      "browser": "./dist/wasm/loaders/loadWASMSync.web.js",
+      "default": "./dist/wasm/loaders/loadWASMSync.web.js"
     },
-    "#execution/worker/parseStringInWorker.js": {
-      "types": "./dist/execution/worker/parseStringInWorker.d.ts",
-      "node": "./dist/execution/worker/parseStringInWorker.node.js",
-      "browser": "./dist/execution/worker/parseStringInWorker.web.js",
-      "default": "./dist/execution/worker/parseStringInWorker.web.js"
+    "#/worker/helpers/createWorker.js": {
+      "types": "./dist/worker/helpers/createWorker.d.ts",
+      "bundler": "./dist/worker/helpers/createWorker.web.js",
+      "node": "./dist/node/worker/helpers/createWorker.node.js",
+      "browser": "./dist/worker/helpers/createWorker.web.js",
+      "default": "./dist/worker/helpers/createWorker.web.js"
     },
-    "#execution/worker/parseStringInWorkerWASM.js": {
-      "types": "./dist/execution/worker/parseStringInWorkerWASM.d.ts",
-      "node": "./dist/execution/worker/parseStringInWorkerWASM.node.js",
-      "browser": "./dist/execution/worker/parseStringInWorkerWASM.web.js",
-      "default": "./dist/execution/worker/parseStringInWorkerWASM.web.js"
+    "#/utils/response/getOptionsFromResponse.constants.js": {
+      "types": "./dist/utils/response/getOptionsFromResponse.constants.d.ts",
+      "bundler": "./dist/utils/response/getOptionsFromResponse.constants.web.js",
+      "node": "./dist/node/utils/response/getOptionsFromResponse.constants.node.js",
+      "browser": "./dist/utils/response/getOptionsFromResponse.constants.web.js",
+      "default": "./dist/utils/response/getOptionsFromResponse.constants.web.js"
     },
-    "#execution/worker/parseBinaryInWorker.js": {
-      "types": "./dist/execution/worker/parseBinaryInWorker.d.ts",
-      "node": "./dist/execution/worker/parseBinaryInWorker.node.js",
-      "browser": "./dist/execution/worker/parseBinaryInWorker.web.js",
-      "default": "./dist/execution/worker/parseBinaryInWorker.web.js"
+    "#/utils/charset/getCharsetValidation.constants.js": {
+      "types": "./dist/utils/charset/getCharsetValidation.constants.d.ts",
+      "bundler": "./dist/utils/charset/getCharsetValidation.constants.web.js",
+      "node": "./dist/node/utils/charset/getCharsetValidation.constants.node.js",
+      "browser": "./dist/utils/charset/getCharsetValidation.constants.web.js",
+      "default": "./dist/utils/charset/getCharsetValidation.constants.web.js"
     },
-    "#execution/worker/parseBinaryInWorkerWASM.js": {
-      "types": "./dist/execution/worker/parseBinaryInWorkerWASM.d.ts",
-      "node": "./dist/execution/worker/parseBinaryInWorkerWASM.node.js",
-      "browser": "./dist/execution/worker/parseBinaryInWorkerWASM.web.js",
-      "default": "./dist/execution/worker/parseBinaryInWorkerWASM.web.js"
-    },
-    "#execution/worker/parseStreamInWorker.js": {
-      "types": "./dist/execution/worker/parseStreamInWorker.d.ts",
-      "node": "./dist/execution/worker/parseStreamInWorker.node.js",
-      "browser": "./dist/execution/worker/parseStreamInWorker.web.js",
-      "default": "./dist/execution/worker/parseStreamInWorker.web.js"
-    },
-    "#execution/worker/parseUint8ArrayStreamInWorker.js": {
-      "types": "./dist/execution/worker/parseUint8ArrayStreamInWorker.d.ts",
-      "node": "./dist/execution/worker/parseUint8ArrayStreamInWorker.node.js",
-      "browser": "./dist/execution/worker/parseUint8ArrayStreamInWorker.web.js",
-      "default": "./dist/execution/worker/parseUint8ArrayStreamInWorker.web.js"
+    "#/parser/api/string/parseStringToArraySyncWASM.main.js": {
+      "types": "./dist/parser/api/string/parseStringToArraySyncWASM.main.d.ts",
+      "bundler": "./dist/parser/api/string/parseStringToArraySyncWASM.main.web.js",
+      "deno": "./dist/node/parser/api/string/parseStringToArraySyncWASM.main.node.js",
+      "node": "./dist/node/parser/api/string/parseStringToArraySyncWASM.main.node.js",
+      "browser": "./dist/parser/api/string/parseStringToArraySyncWASM.main.web.js",
+      "default": "./dist/parser/api/string/parseStringToArraySyncWASM.main.web.js"
     }
   },
   "files": [
@@ -113,11 +158,14 @@
     "bench:rust": "cargo bench --manifest-path web-csv-toolbox-wasm/Cargo.toml",
     "coverage:rust": "cargo llvm-cov --manifest-path web-csv-toolbox-wasm/Cargo.toml --lcov --output-path lcov-rust.info",
     "check:type": "tsc --noEmit",
+    "check:type:src": "tsc --noEmit --project tsconfig.src.json",
+    "check:type:test": "tsc --noEmit --project tsconfig.test.json",
     "check:circular": "madge --circular --extensions ts src/",
+    "check:exports": "node scripts/check-package-exports.mjs",
     "check:format": "pnpm check:format:js",
     "check:format:js": "biome ci .",
     "graph": "madge --extensions ts --image graph.svg src/",
-    "graph:main": "madge --extensions ts --image graph-main.svg src/web-csv-toolbox.ts",
+    "graph:main": "madge --extensions ts --image graph-main.svg src/main.node.ts src/main.web.ts src/common.ts",
     "graph:worker": "madge --extensions ts --image graph-worker.svg src/worker.node.ts src/worker.web.ts",
     "graph:json": "madge --extensions ts --json src/",
     "graph:summary": "madge --extensions ts --summary src/",
@@ -126,9 +174,17 @@
     "test:browser": "vitest --browser --project browser",
     "test:coverage": "vitest --coverage",
     "test:bench": "pnpm --filter web-csv-toolbox-benchmark start",
-    "build": "pnpm build:wasm && pnpm build:js",
+    "test:examples": "pnpm test:examples:webpack && pnpm test:examples:vite",
+    "test:examples:webpack": "pnpm test:examples:webpack-main && pnpm test:examples:webpack-slim",
+    "test:examples:webpack-main": "cd examples/webpack-bundle-worker-main && pnpm test",
+    "test:examples:webpack-slim": "cd examples/webpack-bundle-worker-slim && pnpm test",
+    "test:examples:vite": "pnpm test:examples:vite-main && pnpm test:examples:vite-slim",
+    "test:examples:vite-main": "cd examples/vite-bundle-worker-main && pnpm test",
+    "test:examples:vite-slim": "cd examples/vite-bundle-worker-slim && pnpm test",
+    "build": "pnpm build:wasm && pnpm build:js && pnpm build:worker-bundle",
     "build:wasm": "wasm-pack build web-csv-toolbox-wasm --target web",
     "build:js": "vite build",
+    "build:worker-bundle": "TARGET=web VARIANT=main vite build --config vite.config.worker-bundle.ts && TARGET=node VARIANT=main vite build --config vite.config.worker-bundle.ts && TARGET=web VARIANT=slim vite build --config vite.config.worker-bundle.ts && TARGET=node VARIANT=slim vite build --config vite.config.worker-bundle.ts",
     "serve": "vite serve",
     "format": "pnpm format:js && pnpm format:rust",
     "format:js": "biome check --write .",
@@ -157,29 +213,33 @@
     "@biomejs/biome": "2.3.4",
     "@changesets/changelog-github": "^0.5.1",
     "@changesets/cli": "^2.29.4",
-    "@codecov/vite-plugin": "^1.9.1",
+    "@codecov/vite-plugin": "^2.0.1",
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/pluginutils": "^5.1.4",
-    "@vitest/browser-webdriverio": "^4.0.3",
-    "@vitest/coverage-istanbul": "4.0.3",
-    "@wasm-tool/rollup-plugin-rust": "^3.0.5",
+    "@types/node": "^24.10.1",
+    "@vitest/browser-webdriverio": "^4.1.12",
+    "@vitest/coverage-istanbul": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
+    "@wasm-tool/rollup-plugin-rust": "^3.1.6",
     "changesets-github-release": "^0.1.0",
     "fast-check": "^4.1.1",
     "madge": "^8.0.0",
     "terser": "^5.42.0",
     "typedoc": "^0.28.14",
     "typedoc-plugin-mdn-links": "^5.0.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.1.12",
+    "typescript": "catalog:",
+    "vite": "catalog:",
     "vite-plugin-dts": "^4.5.4",
-    "vitest": "4.0.3",
+    "vitest": "4.1.12",
     "wasm-pack": "^0.13.1",
-    "webdriverio": "^9.20.0"
+    "webdriverio": "^9.33.1"
   },
   "pnpm": {
     "overrides": {
-      "axios@<0.30.2": "0.30.2",
-      "tar@7.5.1": "7.5.2"
+      "axios@<0.34.0": "0.34.0",
+      "tar@7.5.1": "7.5.2",
+      "serialize-javascript@<7.0.3": "7.0.3",
+      "websocket-driver@<0.8.1": "0.8.1"
     }
   }
 }
