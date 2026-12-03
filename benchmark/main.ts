@@ -226,6 +226,8 @@ console.log();
 
 let bench = withCodSpeed(new Bench({
   iterations: 50,
+  // tinybench 6 records a failing task instead of throwing; keep failures fatal.
+  throws: true,
 }))
   .add('parseString.toArraySync(50 rows)', () => {
     parseString.toArraySync(stringCSV);
@@ -798,5 +800,7 @@ console.log('  • Quote ratio: Measure quote handling overhead');
 console.log('  • Engine comparison: Find optimal engine for your data size');
 console.log('  • Memory patterns: Compare allocation strategies');
 console.log('  • Binary vs Stream: Determine optimal threshold for parseBlob auto-selection');
-console.log('\nFor detailed analysis, review the ops/sec values in the table above.');
-console.log('Higher ops/sec = better performance\n');
+// tinybench 6 reports throughput as the mean of per-sample rates, which can rank a
+// slower task higher; mean latency is the value to compare.
+console.log('\nFor detailed analysis, compare the mean latency values in the table above.');
+console.log('Lower latency = better performance\n');
