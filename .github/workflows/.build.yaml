@@ -54,6 +54,8 @@ jobs:
         run: pnpm run build:worker-bundle
       - name: Check Package Exports
         run: pnpm check:exports
+      - name: Check Worker Bundles
+        run: pnpm check:worker-bundles
       - name: Check Circular Dependencies
         run: pnpm check:circular
       - name: Type Check
