@@ -74,6 +74,16 @@ test.describe('Webpack Bundle Worker Main Example', () => {
     await expect(result).toContainText('CSV 3');
   });
 
+  test('Test 4: Worker with the Default URL', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    await page.locator('#test4').click();
+
+    const result = page.locator('#result4');
+    await expect(result).toContainText('✅', { timeout: 10000 });
+    await expect(result).toContainText('Alice');
+  });
+
   test('should not have console errors', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
