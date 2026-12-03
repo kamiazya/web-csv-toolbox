@@ -7,6 +7,15 @@ import { wasmArrayBuffer } from "./config/vite-plugin-wasm-arraybuffer.ts";
 import wasmPack from "./config/vite-plugin-wasm-pack.ts";
 
 export default defineConfig(({ command }) => ({
+  define: {
+    // The browser worker's default URL, relative to createWorker.web.
+    // The published package points at the self-contained bundle, because
+    // a bundler copies the file a `new URL()` names as an asset on its own;
+    // dev and tests point at the source entry, which Vite resolves.
+    __DEFAULT_WEB_WORKER_PATH__: JSON.stringify(
+      command === "build" ? "../../worker.web.bundle.js" : "../../worker.web.js",
+    ),
+  },
   assetsInclude: ["**/*.wasm", "**/*.wasm?*"],
   optimizeDeps: {
     exclude: ["web-csv-toolbox-wasm"],
