@@ -67,6 +67,9 @@ export default defineConfig({
         "node:url",
         "node:path",
         "node:fs/promises",
+        // The main variant inlines the WASM parser, whose Node loader
+        // decodes the embedded binary with Buffer.
+        "node:buffer",
       ],
       output: {
         // Bundle everything into a single file

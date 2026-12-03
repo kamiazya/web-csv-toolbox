@@ -11,10 +11,29 @@ import type {
  */
 declare const __VARIANT__: "main" | "slim";
 
-const parseStringToArrayWasmPath =
-  typeof __VARIANT__ !== "undefined" && __VARIANT__ === "slim"
-    ? "../../parser/api/string/parseStringToArraySyncWASM.slim.ts"
-    : "../../parser/api/string/parseStringToArraySyncWASM.main.node.ts";
+/**
+ * Load the WASM parser for this worker.
+ *
+ * The main variant imports it through a static `#/` specifier so the worker
+ * bundle build resolves it for its target (`.node` or `.web`) and inlines it;
+ * a runtime path string would be left unresolved in the bundle and fail.
+ *
+ * The slim variant keeps a runtime import: slim never auto-initializes WASM
+ * and the worker has no way to receive the module, so it falls back to the
+ * JavaScript parser either way.
+ *
+ * @internal
+ */
+async function loadParseStringToArraySyncWASM(): Promise<
+  typeof import("#/parser/api/string/parseStringToArraySyncWASM.main.js")
+> {
+  if (typeof __VARIANT__ !== "undefined" && __VARIANT__ === "slim") {
+    return import(
+      /* @vite-ignore */ "../../parser/api/string/parseStringToArraySyncWASM.slim.ts"
+    );
+  }
+  return import("#/parser/api/string/parseStringToArraySyncWASM.main.js");
+}
 
 /**
  * Base interface for Worker requests
@@ -326,9 +345,8 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
           if (useWASM) {
             // Dynamic import WASM implementation
             try {
-              const { parseStringToArraySyncWASM } = await import(
-                /* @vite-ignore */ parseStringToArrayWasmPath
-              );
+              const { parseStringToArraySyncWASM } =
+                await loadParseStringToArraySyncWASM();
               await streamRecordsToMain(
                 workerContext,
                 id,
@@ -518,9 +536,8 @@ export const createMessageHandler = (workerContext: WorkerContext) => {
                 asBytes,
               );
             }
-            const { parseStringToArraySyncWASM } = await import(
-              /* @vite-ignore */ parseStringToArrayWasmPath
-            );
+            const { parseStringToArraySyncWASM } =
+              await loadParseStringToArraySyncWASM();
             await streamRecordsToMain(
               workerContext,
               id,
