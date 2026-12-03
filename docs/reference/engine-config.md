@@ -204,7 +204,7 @@ See: [How-To: Secure CSV Processing](../how-to-guides/secure-csv-processing.md)
 ### `workerURL`
 
 **Type:** `string`
-**Default:** Bundled worker script
+**Default:** The worker bundle of the entry you import: the main worker for `web-csv-toolbox`, the slim worker (JavaScript parser) for `web-csv-toolbox/slim`
 
 Specify a custom worker script URL.
 

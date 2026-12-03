@@ -1,3 +1,5 @@
+import { getDefaultWorkerURL } from "@/worker/helpers/defaultWorkerURL.web.ts";
+
 /**
  * Create a Worker instance for browser/Deno environment.
  *
@@ -6,22 +8,27 @@
  * @returns Worker instance
  */
 /**
- * Build-time constant injected by vite.config.ts.
+ * Build-time constant injected by vite.config.ts: true in dev and tests,
+ * false in the published build.
  * @internal
  */
-declare const __DEFAULT_WEB_WORKER_PATH__: string;
+declare const __SOURCE_WORKER_FALLBACK__: boolean;
 
 export async function createWorker(workerURL?: string | URL): Promise<Worker> {
-  // Use @vite-ignore to prevent Vite from inlining the worker as a data URL.
-  // In the published package, import.meta.url points to
-  // dist/worker/helpers/createWorker.web.js and the path is the single-file
-  // dist/worker.web.bundle.js: a bundler copies the file this URL names as an
-  // asset on its own, and the unbundled dist/worker.web.js cannot resolve its
-  // relative imports from there. Dev and tests use the source entry
-  // (see __DEFAULT_WEB_WORKER_PATH__ in vite.config.ts).
-  const url =
-    workerURL ||
-    new URL(/* @vite-ignore */ __DEFAULT_WEB_WORKER_PATH__, import.meta.url);
+  // The default comes from the entry point the app imported (see
+  // defaultWorkerURL.web.ts). Code that reaches this module without going
+  // through an entry, as the tests do, falls back to the source worker entry
+  // in dev and tests only; the published build has no fallback, so a bundler
+  // never emits a worker file the app did not ask for.
+  let url: string | URL | undefined = workerURL || getDefaultWorkerURL();
+  if (!url && __SOURCE_WORKER_FALLBACK__) {
+    url = new URL(/* @vite-ignore */ "../../worker.web.js", import.meta.url);
+  }
+  if (!url) {
+    throw new Error(
+      "No default worker URL is registered. Import from 'web-csv-toolbox' or 'web-csv-toolbox/slim', or pass workerURL.",
+    );
+  }
 
   try {
     return new Worker(url, { type: "module" });

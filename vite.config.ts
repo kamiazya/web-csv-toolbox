@@ -8,13 +8,20 @@ import wasmPack from "./config/vite-plugin-wasm-pack.ts";
 
 export default defineConfig(({ command }) => ({
   define: {
-    // The browser worker's default URL, relative to createWorker.web.
-    // The published package points at the self-contained bundle, because
-    // a bundler copies the file a `new URL()` names as an asset on its own;
-    // dev and tests point at the source entry, which Vite resolves.
-    __DEFAULT_WEB_WORKER_PATH__: JSON.stringify(
-      command === "build" ? "../../worker.web.bundle.js" : "../../worker.web.js",
+    // Default browser worker files, relative to the entry that registers them
+    // (main.web.ts, slim.web.ts). The published package points at the
+    // self-contained bundles, because a bundler copies the file a `new URL()`
+    // names as an asset on its own; dev and tests point at the source entry,
+    // which Vite resolves.
+    __MAIN_WEB_WORKER_PATH__: JSON.stringify(
+      command === "build" ? "./worker.web.bundle.js" : "./worker.web.js",
     ),
+    __SLIM_WEB_WORKER_PATH__: JSON.stringify(
+      command === "build" ? "./worker.slim.web.bundle.js" : "./worker.web.js",
+    ),
+    // createWorker.web falls back to the source worker entry only outside
+    // the published build (see createWorker.web.ts).
+    __SOURCE_WORKER_FALLBACK__: JSON.stringify(command !== "build"),
   },
   assetsInclude: ["**/*.wasm", "**/*.wasm?*"],
   optimizeDeps: {

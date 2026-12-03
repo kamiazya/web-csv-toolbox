@@ -13,6 +13,8 @@
  */
 /** biome-ignore-all assist/source/organizeImports: For sort by category */
 
+import { setDefaultWorkerURL } from "@/worker/helpers/defaultWorkerURL.web.ts";
+
 // ============================================================================
 // Shared exports (re-export from main.shared.ts)
 // ============================================================================
@@ -28,3 +30,14 @@ export * from "@/wasm/WasmInstance.main.web.ts";
 // Web-specific: Worker helpers
 // ============================================================================
 export * from "@/worker/helpers/ReusableWorkerPool.web.ts";
+
+// ============================================================================
+// Default worker for this entry: the main worker bundle, which runs the WASM parser.
+// The `new URL()` lives here, not in shared code, so a bundler only emits the
+// worker file of the entry an app imports. package.json lists this file in
+// "sideEffects" so bundlers keep this statement.
+// ============================================================================
+declare const __MAIN_WEB_WORKER_PATH__: string;
+setDefaultWorkerURL(
+  new URL(/* @vite-ignore */ __MAIN_WEB_WORKER_PATH__, import.meta.url),
+);
