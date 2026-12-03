@@ -44,15 +44,14 @@
  */
 /** biome-ignore-all assist/source/organizeImports: For sort by category */
 
+import { setDefaultWorkerURL } from "@/worker/helpers/defaultWorkerURL.web.ts";
+
 // ============================================================================
 // Shared exports (re-export from slim.shared.ts)
 // ============================================================================
 export * from "@/slim.shared.ts";
-
-// ============================================================================
-// Web-specific: Worker helpers
-// ============================================================================
-export * from "@/worker/helpers/ReusableWorkerPool.web.ts";
+// Re-export all WASM functions from WasmInstance.slim.ts
+export * from "@/wasm/WasmInstance.slim.ts";
 
 // ============================================================================
 // Web-specific: WASM - Streaming initialization only (no base64 inlining)
@@ -63,6 +62,18 @@ export {
   loadWASM,
   resetInit,
 } from "@/wasm/WasmInstance.slim.ts";
+// ============================================================================
+// Web-specific: Worker helpers
+// ============================================================================
+export * from "@/worker/helpers/ReusableWorkerPool.web.ts";
 
-// Re-export all WASM functions from WasmInstance.slim.ts
-export * from "@/wasm/WasmInstance.slim.ts";
+// ============================================================================
+// Default worker for this entry: the slim worker bundle, which uses the JavaScript parser (pass `workerURL` from `web-csv-toolbox/worker` for WASM in a worker).
+// The `new URL()` lives here, not in shared code, so a bundler only emits the
+// worker file of the entry an app imports. package.json lists this file in
+// "sideEffects" so bundlers keep this statement.
+// ============================================================================
+declare const __SLIM_WEB_WORKER_PATH__: string;
+setDefaultWorkerURL(
+  new URL(/* @vite-ignore */ __SLIM_WEB_WORKER_PATH__, import.meta.url),
+);

@@ -192,3 +192,32 @@ document.getElementById("test3")?.addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+
+// Test 4: Worker with the default URL (no workerURL)
+// The library resolves its own worker file; the bundler has to emit a file
+// that can run on its own.
+document.getElementById("test4")?.addEventListener("click", async () => {
+  const button = document.getElementById("test4") as HTMLButtonElement;
+  button.disabled = true;
+
+  try {
+    displayResult("result4", "⏳ Parsing with a worker and no workerURL...", "info");
+
+    const records = [];
+    for await (const record of parseString(csv, { engine: { worker: true } })) {
+      records.push(record);
+    }
+
+    displayResult(
+      "result4",
+      "✅ Parsed with the default worker URL:",
+      "success",
+      JSON.stringify(records, null, 2),
+    );
+  } catch (error) {
+    displayResult("result4", `❌ Error: ${error}`, "error", error instanceof Error ? error.stack : undefined);
+    console.error("Test 4 error:", error);
+  } finally {
+    button.disabled = false;
+  }
+});

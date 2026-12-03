@@ -204,7 +204,7 @@ See: [How-To: Secure CSV Processing](../how-to-guides/secure-csv-processing.md)
 ### `workerURL`
 
 **Type:** `string`
-**Default:** Bundled worker script
+**Default:** In browsers and Deno, the worker bundle of the entry you import: the main worker for `web-csv-toolbox`, the slim worker (JavaScript parser) for `web-csv-toolbox/slim`. In Node.js, both entries use `dist/node/worker.node.js`.
 
 Specify a custom worker script URL.
 

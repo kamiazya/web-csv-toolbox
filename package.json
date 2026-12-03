@@ -9,7 +9,10 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/main.web.js",
+    "./dist/slim.web.js"
+  ],
   "exports": {
     ".": {
       "types": "./dist/main.web.d.ts",
