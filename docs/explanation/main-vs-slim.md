@@ -85,12 +85,14 @@ for await (const r of parseString(csv, {
 
 ## Default Worker
 
-When you enable a worker without `workerURL`, each entry uses its own worker:
+In browsers and Deno, when you enable a worker without `workerURL`, each entry uses its own worker:
 
 - **Main** (`web-csv-toolbox`): the main worker bundle, which runs the WASM parser when the engine asks for WASM.
 - **Slim** (`web-csv-toolbox/slim`): the slim worker bundle (about 31 kB), which uses the JavaScript parser. To use WASM inside a worker with slim, pass the main worker as `workerURL` (see the example above).
 
-A bundler only emits the worker file of the entry your app imports.
+A bundler emits the default worker file of the entry your app imports, even if you pass your own `workerURL`.
+
+In Node.js, both entries use the same default worker (`dist/node/worker.node.js`).
 
 ## Bundlers: Worker + WASM
 
