@@ -231,13 +231,11 @@
     "vite": "catalog:",
     "vite-plugin-dts": "^4.5.4",
     "vitest": "4.1.12",
-    "wasm-pack": "^0.13.1",
+    "wasm-pack": "^0.15.1",
     "webdriverio": "^9.33.1"
   },
   "pnpm": {
     "overrides": {
-      "axios@<0.34.0": "0.34.0",
-      "tar@7.5.1": "7.5.2",
       "serialize-javascript@<7.0.3": "7.0.3",
       "websocket-driver@<0.8.1": "0.8.1"
     }
