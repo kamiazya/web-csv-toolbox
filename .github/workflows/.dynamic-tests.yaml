@@ -122,7 +122,11 @@ jobs:
         uses: CodSpeedHQ/action@6a8e2b874c338bf81cc5e8be715ada75908d3871 # v4.3.4
         with:
           mode: instrumentation
-          run: pnpm test:bench
+          # Diagnostic only, not for merge: print each WebAssembly function V8
+          # compiles and its tier, to see whether TurboFan tier-up happens
+          # under CodSpeed's instrumentation and where it falls between the
+          # "[CodSpeed] Measured" lines.
+          run: pnpm --filter web-csv-toolbox-benchmark exec node --trace-wasm-compilation-times --import tsx main.ts
           token: ${{ secrets.CODSPEED_TOKEN }}
 
   benchmarks_rust:
