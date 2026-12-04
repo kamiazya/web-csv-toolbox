@@ -122,7 +122,13 @@ jobs:
         uses: CodSpeedHQ/action@6a8e2b874c338bf81cc5e8be715ada75908d3871 # v4.3.4
         with:
           mode: instrumentation
-          run: pnpm test:bench
+          # Instrumentation counts the instructions of one call per benchmark.
+          # V8 tiers WebAssembly up from Liftoff to TurboFan when a budget runs
+          # out, so whether that call runs Liftoff or TurboFan code changed from
+          # run to run and moved the WASM benchmarks with no code change.
+          # --liftoff-only keeps WebAssembly on its baseline tier, as CodSpeed's
+          # own --no-opt and --always-sparkplug do for JavaScript.
+          run: pnpm --filter web-csv-toolbox-benchmark exec node --liftoff-only --import tsx main.ts
           token: ${{ secrets.CODSPEED_TOKEN }}
 
   benchmarks_rust:
