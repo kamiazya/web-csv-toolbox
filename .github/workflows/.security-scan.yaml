@@ -24,7 +24,7 @@ jobs:
         continue-on-error: true
 
       - name: Upload OSV-Scanner results
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         if: always()
         with:
           sarif_file: osv-results.json
