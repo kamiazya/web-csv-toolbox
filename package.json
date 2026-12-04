@@ -11,7 +11,9 @@
   },
   "sideEffects": [
     "./dist/main.web.js",
-    "./dist/slim.web.js"
+    "./dist/slim.web.js",
+    "./dist/node/main.node.js",
+    "./dist/node/slim.node.js"
   ],
   "exports": {
     ".": {
