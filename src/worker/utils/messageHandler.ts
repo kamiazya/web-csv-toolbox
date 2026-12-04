@@ -49,35 +49,35 @@ export async function* sendWorkerMessage<
     | ParseBinaryOptions<Header, Delimiter, Quotation>,
   transfer?: Transferable[],
 ): AsyncIterableIterator<T> {
-  let resolveNext: ((value: IteratorResult<T>) => void) | null = null;
+  // Records are kept here until the consumer asks for them. The consumer may
+  // be busy (awaiting a timer, I/O, ...) while the worker keeps posting, so a
+  // record must never depend on someone waiting at the moment it arrives.
+  let pending: T[] = [];
   let done = false;
+  let aborted = false;
   let error: Error | null = null;
+  let wake: (() => void) | null = null;
+
+  const notify = () => {
+    if (wake) {
+      const resolve = wake;
+      wake = null;
+      resolve();
+    }
+  };
 
   const handler = (event: MessageEvent) => {
     const data = event.data as StreamResponse<T>;
-    if (data.id === message.id) {
+    if (data.id === message.id && !aborted) {
       if (data.type === "record" && data.record !== undefined) {
-        if (resolveNext) {
-          const resolve = resolveNext;
-          resolveNext = null;
-          resolve({ value: data.record, done: false });
-        }
+        pending.push(data.record);
       } else if (data.type === "done") {
         done = true;
-        if (resolveNext) {
-          const resolve = resolveNext;
-          resolveNext = null;
-          resolve({ value: undefined!, done: true });
-        }
       } else if (data.type === "error") {
         error = new Error(data.error);
         done = true;
-        if (resolveNext) {
-          const resolve = resolveNext;
-          resolveNext = null;
-          resolve({ value: undefined!, done: true });
-        }
       }
+      notify();
     }
   };
 
@@ -95,11 +95,7 @@ export async function* sendWorkerMessage<
   const errorHandler = (err: ErrorEvent) => {
     error = new Error(err.message);
     done = true;
-    if (resolveNext) {
-      const resolve = resolveNext;
-      resolveNext = null;
-      resolve({ value: undefined as any, done: true });
-    }
+    notify();
   };
 
   const abortHandler = () => {
@@ -108,13 +104,12 @@ export async function* sendWorkerMessage<
     } catch {
       // Ignore errors if worker is already terminated
     }
+    // Abort stops delivery at once: records not yet handed out are dropped.
+    aborted = true;
+    pending = [];
     error = new DOMException("Aborted", "AbortError");
     done = true;
-    if (resolveNext) {
-      const resolve = resolveNext;
-      resolveNext = null;
-      resolve({ value: undefined as any, done: true });
-    }
+    notify();
   };
 
   addListener(worker, "message", handler);
@@ -141,27 +136,28 @@ export async function* sendWorkerMessage<
     throw err;
   }
 
-  // Yield records as they arrive
+  // Yield records in arrival order. An error or the end of the stream is
+  // reported only after the records received before it have been delivered.
   try {
-    while (!done) {
+    while (true) {
+      if (pending.length > 0) {
+        const batch = pending;
+        pending = [];
+        for (const record of batch) {
+          if (aborted) break;
+          yield record;
+        }
+        continue;
+      }
       if (error) {
         throw error;
       }
-      // Wait for next record
-      const result = await new Promise<IteratorResult<T>>((resolve) => {
-        resolveNext = resolve;
-      });
-      if (error) {
-        throw error;
-      }
-      // If we got a record, yield it
-      if (!result.done && result.value !== undefined) {
-        yield result.value;
-      }
-      // If done, exit
-      if (result.done) {
+      if (done) {
         break;
       }
+      await new Promise<void>((resolve) => {
+        wake = resolve;
+      });
     }
   } finally {
     cleanup();
