@@ -1,5 +1,6 @@
 import { createWorker } from "#/worker/helpers/createWorker.js";
 import type { WorkerPool } from "@/core/types.ts";
+import { getDefaultCreateWorker } from "@/worker/helpers/defaultCreateWorker.ts";
 
 /**
  * Options for creating a WorkerSession.
@@ -74,8 +75,11 @@ export class WorkerSession implements Disposable {
       worker = await options.workerPool.getWorker(options.workerURL);
       return new WorkerSession(worker, options.workerPool);
     }
-    // Create disposable worker
-    worker = await createWorker(options?.workerURL);
+    // Create disposable worker with the factory of the entry point in use
+    // (see defaultCreateWorker.ts)
+    worker = await (getDefaultCreateWorker() ?? createWorker)(
+      options?.workerURL,
+    );
     return new WorkerSession(worker);
   }
 
