@@ -18,7 +18,7 @@ jobs:
     if: github.event.sender.type == 'User' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/snapshot-release')
     steps:
       - name: Enforce permission requirement
-        uses: prince-chrismc/check-actor-permissions-action@d504e74ba31658f4cdf4fcfeb509d4c09736d88e # v3.0.2
+        uses: prince-chrismc/check-actor-permissions-action@e4fd872e758900c117e752815d82e0b5b3712edb # v4.0.1
         with:
           permission: write
 
