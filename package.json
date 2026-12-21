@@ -1,6 +1,6 @@
 {
   "name": "web-csv-toolbox",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "description": "A CSV Toolbox utilizing Web Standard APIs.",
   "type": "module",
   "module": "dist/main.web.js",

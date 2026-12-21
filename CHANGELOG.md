@@ -1,5 +1,25 @@
 # web-csv-toolbox
 
+## 0.15.3
+
+### Patch Changes
+
+- [#657](https://github.com/kamiazya/web-csv-toolbox/pull/657) [`a8a4f7c`](https://github.com/kamiazya/web-csv-toolbox/commit/a8a4f7c7e217431929831944eecd056731239cd1) Thanks [@kamiazya](https://github.com/kamiazya)! - Fix worker execution in Node.js failing when no `workerPool` is passed.
+
+  In Node.js, `engine: { worker: true }` without a `workerPool` always failed with "An error occurred while parsing the CSV data." (cause: "No default worker URL is registered"), because the shared code that creates a one-off worker was built with the browser implementation. Only workers taken from a `ReusableWorkerPool` worked.
+
+  The Node.js entries of `web-csv-toolbox` and `web-csv-toolbox/slim` now create one-off workers with `node:worker_threads`, using `dist/node/worker.node.js` by default, as the documentation describes. Browsers are unchanged.
+
+- [#657](https://github.com/kamiazya/web-csv-toolbox/pull/657) [`a8a4f7c`](https://github.com/kamiazya/web-csv-toolbox/commit/a8a4f7c7e217431929831944eecd056731239cd1) Thanks [@kamiazya](https://github.com/kamiazya)! - Fix records going missing when parsing in a worker and awaiting inside the loop.
+
+  With worker execution (`engine: { worker: true }` and every worker preset), string, binary, `Blob` and `File` input is parsed in the worker and each record is sent back as a message. A record was only handed to the consumer if the consumer was already waiting for it. When the body of a `for await` loop awaited a timer, I/O or a network call, the records that arrived in the meantime were not kept, so the loop finished early with only part of the data and no error.
+
+  Records are now kept in arrival order until the consumer asks for them, so every record is delivered exactly once, however long the loop body takes.
+
+  Two related cases behave correctly now as well: a parse error reported by the worker while the consumer is busy is thrown after the records that preceded it (it used to be lost, ending the loop normally), and aborting through `signal` while the consumer is busy rejects with `AbortError` (it also used to end the loop normally).
+
+  Stream input (`parseStringStream`, `parseBinaryStream`, `parseResponse`, `parseRequest`) and the `toArray` helpers were not affected.
+
 ## 0.15.2
 
 ### Patch Changes
